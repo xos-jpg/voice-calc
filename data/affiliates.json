@@ -36,8 +36,8 @@
     "tier": "Tier B (Recurring affiliate)"
   },
   "submagic": {
-    "url": "https://www.submagic.co/pricing",
-    "isAffiliate": false,
+    "url": "https://submagic.co/?via=vincent-3dea21",
+    "isAffiliate": true,
     "ctaLabel": "Try Submagic →",
     "signupPortal": "https://www.submagic.co/affiliate",
     "tier": "Tier A (30% recurring, FirstPromoter)"
