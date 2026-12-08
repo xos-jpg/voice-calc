@@ -1,8 +1,8 @@
 {
   "_comment": "Replace url values with your approved affiliate tracking links (set isAffiliate: true). All outbound links automatically receive rel='nofollow sponsored noopener noreferrer'.",
   "elevenlabs": {
-    "url": "https://elevenlabs.io/pricing",
-    "isAffiliate": false,
+    "url": "https://try.elevenlabs.io/efkgl95megwv",
+    "isAffiliate": true,
     "ctaLabel": "Try ElevenLabs →",
     "signupPortal": "https://elevenlabs.io/affiliates",
     "tier": "Tier A (22% recurring for 12 mo, Stripe/PayPal)"
