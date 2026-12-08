@@ -22,8 +22,8 @@
     "tier": "Tier A (25% recurring, PartnerStack)"
   },
   "opusclip": {
-    "url": "https://www.opus.pro/pricing",
-    "isAffiliate": false,
+    "url": "https://agent.opus.pro/?via=vincentbz",
+    "isAffiliate": true,
     "ctaLabel": "Start Clipping →",
     "signupPortal": "https://www.opus.pro/affiliate",
     "tier": "Tier A (25% recurring, FirstPromoter/PayPal)"
