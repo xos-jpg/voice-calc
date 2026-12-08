@@ -9,7 +9,7 @@
       "category": "Voice / TTS",
       "billingModel": "Monthly Credits (1 credit = ~1 char)",
       "pricingUrl": "https://elevenlabs.io/pricing",
-      "perk": "Industry-best realism • Instant & Pro voice cloning • Dubbing Studio",
+      "perk": "Industry-best realism \u2022 Instant & Pro voice cloning \u2022 Dubbing Studio",
       "bestFor": "Natural AI voiceovers, dubbing, and API voice cloning",
       "pros": [
         "Benchmark realism across 30+ languages with emotional inflection",
@@ -72,7 +72,8 @@
           "priceAnnual": 825.0,
           "note": "10 seats + SLA"
         }
-      ]
+      ],
+      "priceFingerprint": "3fa696cf65fc"
     },
     {
       "id": "heygen",
@@ -82,12 +83,12 @@
       "category": "AI Avatar Video",
       "billingModel": "Monthly Credits (~20 credits/min standard)",
       "pricingUrl": "https://www.heygen.com/pricing",
-      "perk": "Lip-synced video dubbing • Realistic custom avatars • 4K Pro",
+      "perk": "Lip-synced video dubbing \u2022 Realistic custom avatars \u2022 4K Pro",
       "bestFor": "All-in-one AI video translation, lip-sync dubbing, and presenter avatars",
       "pros": [
         "Best-in-class lip-sync video translation across 175+ languages",
         "All-in-one studio replaces separate voice, avatar, and editing tools",
-        "Up to 30–60 minute single-video exports on paid plans"
+        "Up to 30\u201360 minute single-video exports on paid plans"
       ],
       "cons": [
         "Higher per-minute cost than audio-only TTS platforms",
@@ -103,7 +104,7 @@
           "clips": 30,
           "priceMonthly": 29.0,
           "priceAnnual": 24.0,
-          "note": "600 credits • 1080p"
+          "note": "600 credits \u2022 1080p"
         },
         {
           "id": "pro",
@@ -113,7 +114,7 @@
           "clips": 60,
           "priceMonthly": 49.0,
           "priceAnnual": 41.0,
-          "note": "1,000 credits • 4K"
+          "note": "1,000 credits \u2022 4K"
         },
         {
           "id": "business",
@@ -123,7 +124,7 @@
           "clips": 100,
           "priceMonthly": 149.0,
           "priceAnnual": 119.0,
-          "note": "1,500 credits • 60m max"
+          "note": "1,500 credits \u2022 60m max"
         },
         {
           "id": "business-2x",
@@ -135,7 +136,8 @@
           "priceAnnual": 219.0,
           "note": "3,000 credits"
         }
-      ]
+      ],
+      "priceFingerprint": "7b50688a987d"
     },
     {
       "id": "synthesia",
@@ -145,7 +147,7 @@
       "category": "AI Avatar Video",
       "billingModel": "Base Allowance + Monthly Credit Packs",
       "pricingUrl": "https://www.synthesia.io/pricing",
-      "perk": "Corporate training avatars • 140+ languages • SCORM export",
+      "perk": "Corporate training avatars \u2022 140+ languages \u2022 SCORM export",
       "bestFor": "Training courses, explainer videos, and enterprise localization",
       "pros": [
         "Clean slide-to-video studio built for tutorials and L&D teams",
@@ -154,7 +156,7 @@
       ],
       "cons": [
         "Less flexible for fast-paced social/faceless YouTube editing",
-        "Higher volume requires Pro 2x–8x credit multipliers"
+        "Higher volume requires Pro 2x\u20138x credit multipliers"
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
@@ -198,7 +200,8 @@
           "priceAnnual": 256.0,
           "note": "26,000 credits"
         }
-      ]
+      ],
+      "priceFingerprint": "5ea1dbe9caca"
     },
     {
       "id": "opusclip",
@@ -208,7 +211,7 @@
       "category": "Short-Form Clips",
       "billingModel": "1 Credit = 1 Min of Source Video",
       "pricingUrl": "https://www.opus.pro/pricing",
-      "perk": "Long-to-short AI clipping • Virality score • Premiere/Resolve XML",
+      "perk": "Long-to-short AI clipping \u2022 Virality score \u2022 Premiere/Resolve XML",
       "bestFor": "Repurposing podcasts and YouTube videos into viral Shorts/Reels",
       "pros": [
         "Lowest per-minute cost for turning long-form videos into short clips",
@@ -229,7 +232,7 @@
           "clips": 60,
           "priceMonthly": 15.0,
           "priceAnnual": 15.0,
-          "note": "150 credits • No watermark"
+          "note": "150 credits \u2022 No watermark"
         },
         {
           "id": "pro",
@@ -239,7 +242,7 @@
           "clips": 150,
           "priceMonthly": 29.0,
           "priceAnnual": 14.5,
-          "note": "300 credits • AI B-roll"
+          "note": "300 credits \u2022 AI B-roll"
         },
         {
           "id": "pro-2x",
@@ -261,7 +264,8 @@
           "priceAnnual": 58.0,
           "note": "1,200 credits"
         }
-      ]
+      ],
+      "priceFingerprint": "fe5f6d873eb4"
     },
     {
       "id": "playht",
@@ -271,7 +275,7 @@
       "category": "Voice / TTS",
       "billingModel": "Character Tiers + Flat Unlimited Studio",
       "pricingUrl": "https://play.ht/pricing/",
-      "perk": "Flat $99/mo Unlimited standard TTS • Ultra-low latency cloning",
+      "perk": "Flat $99/mo Unlimited standard TTS \u2022 Ultra-low latency cloning",
       "bestFor": "High-volume narration where flat unlimited pricing beats credit caps",
       "pros": [
         "Predictable $99/mo Unlimited tier avoids overage anxiety for heavy creators",
@@ -280,7 +284,7 @@
       ],
       "cons": [
         "Higher $39/mo entry price than ElevenLabs Starter ($6) or Creator ($22)",
-        "Audio-only platform—no built-in avatar or short-form video editor"
+        "Audio-only platform\u2014no built-in avatar or short-form video editor"
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
@@ -314,12 +318,12 @@
       "category": "Short-Form Clips",
       "billingModel": "Monthly Credits per Seat (Video Length Tied)",
       "pricingUrl": "https://www.submagic.co/pricing",
-      "perk": "Viral dynamic captions • Auto-zooms • Storyblocks B-roll",
+      "perk": "Viral dynamic captions \u2022 Auto-zooms \u2022 Storyblocks B-roll",
       "bestFor": "Polished Hormozi-style Shorts/Reels captions and automated B-roll",
       "pros": [
         "Fastest stylized captioning with emojis, sound effects, and auto-zooms",
         "Pro & Business include Storyblocks B-roll and 2K/4K 60fps exports",
-        "Up to 40% discount on annual plans ($12–$41/mo)"
+        "Up to 40% discount on annual plans ($12\u2013$41/mo)"
       ],
       "cons": [
         "Starter caps video length at 2 minutes per clip",
@@ -335,7 +339,7 @@
           "clips": 15,
           "priceMonthly": 19.0,
           "priceAnnual": 12.0,
-          "note": "45 credits • ~15 shorts"
+          "note": "45 credits \u2022 ~15 shorts"
         },
         {
           "id": "pro",
@@ -345,7 +349,7 @@
           "clips": 40,
           "priceMonthly": 39.0,
           "priceAnnual": 23.0,
-          "note": "120 credits • 2K + B-roll"
+          "note": "120 credits \u2022 2K + B-roll"
         },
         {
           "id": "business",
@@ -355,9 +359,10 @@
           "clips": 100,
           "priceMonthly": 69.0,
           "priceAnnual": 41.0,
-          "note": "300 credits • 4K 60fps"
+          "note": "300 credits \u2022 4K 60fps"
         }
-      ]
+      ],
+      "priceFingerprint": "55bfc34051e3"
     },
     {
       "id": "openai-tts",
@@ -366,12 +371,12 @@
       "accent": "#14b8a6",
       "category": "Voice / TTS",
       "isPayg": true,
-      "billingModel": "Pay-As-You-Go ($0.015–$0.030 / 1k chars)",
+      "billingModel": "Pay-As-You-Go ($0.015\u2013$0.030 / 1k chars)",
       "pricingUrl": "https://openai.com/api/pricing/",
-      "perk": "$0/mo base • $15/1M chars (tts-1) • Zero wasted credits",
+      "perk": "$0/mo base \u2022 $15/1M chars (tts-1) \u2022 Zero wasted credits",
       "bestFor": "Developers, indie games, and high-volume API narration at lowest raw cost",
       "pros": [
-        "Zero monthly subscription floor—pay strictly for characters generated",
+        "Zero monthly subscription floor\u2014pay strictly for characters generated",
         "Dramatically cheaper per million characters than consumer credit tiers",
         "Simple REST API with gpt-4o-mini-tts steerability"
       ],
@@ -403,7 +408,8 @@
           "ratePer1kChars": 0.03,
           "note": "$0.030 / 1k chars PAYG"
         }
-      ]
+      ],
+      "priceFingerprint": "8452d42632e7"
     }
   ]
 }
