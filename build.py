@@ -26,7 +26,9 @@ DIST_DIR = ROOT / "dist"
 
 SITE_NAME = "VoiceCalc"
 SITE_URL = os.environ.get("SITE_URL", "https://voice-calc.pages.dev").rstrip("/")
-GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+GOOGLE_SITE_VERIFICATION = os.environ.get(
+    "GOOGLE_SITE_VERIFICATION", "aP_2zYNYJBff1dwqJyeQqQfZZq56hZFyhSS7xeX3CPY"
+).strip()
 
 
 def esc(value: Any) -> str:
