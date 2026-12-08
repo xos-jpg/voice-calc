@@ -1,0 +1,409 @@
+{
+  "lastVerified": "2026-12-08",
+  "providers": [
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "badge": "11",
+      "accent": "#6366f1",
+      "category": "Voice / TTS",
+      "billingModel": "Monthly Credits (1 credit = ~1 char)",
+      "pricingUrl": "https://elevenlabs.io/pricing",
+      "perk": "Industry-best realism • Instant & Pro voice cloning • Dubbing Studio",
+      "bestFor": "Natural AI voiceovers, dubbing, and API voice cloning",
+      "pros": [
+        "Benchmark realism across 30+ languages with emotional inflection",
+        "Generous credit scaling from $6/mo Starter to 6M-char Business plans",
+        "Built-in AI Dubbing Studio and low-latency Flash TTS API"
+      ],
+      "cons": [
+        "Unused monthly credits do not roll over indefinitely",
+        "Free plan (10k credits) is non-commercial only"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "minutes": 30,
+          "charsK": 30,
+          "clips": 15,
+          "priceMonthly": 6.0,
+          "priceAnnual": 5.0,
+          "note": "Commercial license"
+        },
+        {
+          "id": "creator",
+          "name": "Creator",
+          "minutes": 121,
+          "charsK": 121,
+          "clips": 60,
+          "priceMonthly": 22.0,
+          "priceAnnual": 18.33,
+          "note": "Pro Voice Cloning"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "minutes": 600,
+          "charsK": 600,
+          "clips": 250,
+          "priceMonthly": 99.0,
+          "priceAnnual": 82.5,
+          "note": "44.1kHz PCM API"
+        },
+        {
+          "id": "scale",
+          "name": "Scale",
+          "minutes": 1800,
+          "charsK": 1800,
+          "clips": 600,
+          "priceMonthly": 299.0,
+          "priceAnnual": 249.17,
+          "note": "3 team seats"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "minutes": 6000,
+          "charsK": 6000,
+          "clips": 1500,
+          "priceMonthly": 990.0,
+          "priceAnnual": 825.0,
+          "note": "10 seats + SLA"
+        }
+      ]
+    },
+    {
+      "id": "heygen",
+      "name": "HeyGen",
+      "badge": "HG",
+      "accent": "#7c3aed",
+      "category": "AI Avatar Video",
+      "billingModel": "Monthly Credits (~20 credits/min standard)",
+      "pricingUrl": "https://www.heygen.com/pricing",
+      "perk": "Lip-synced video dubbing • Realistic custom avatars • 4K Pro",
+      "bestFor": "All-in-one AI video translation, lip-sync dubbing, and presenter avatars",
+      "pros": [
+        "Best-in-class lip-sync video translation across 175+ languages",
+        "All-in-one studio replaces separate voice, avatar, and editing tools",
+        "Up to 30–60 minute single-video exports on paid plans"
+      ],
+      "cons": [
+        "Higher per-minute cost than audio-only TTS platforms",
+        "Heavy avatar rendering models consume credits faster than Turbo"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "creator",
+          "name": "Creator",
+          "minutes": 30,
+          "charsK": 30,
+          "clips": 30,
+          "priceMonthly": 29.0,
+          "priceAnnual": 24.0,
+          "note": "600 credits • 1080p"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "minutes": 50,
+          "charsK": 50,
+          "clips": 60,
+          "priceMonthly": 49.0,
+          "priceAnnual": 41.0,
+          "note": "1,000 credits • 4K"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "minutes": 75,
+          "charsK": 75,
+          "clips": 100,
+          "priceMonthly": 149.0,
+          "priceAnnual": 119.0,
+          "note": "1,500 credits • 60m max"
+        },
+        {
+          "id": "business-2x",
+          "name": "Business 2x Credits",
+          "minutes": 150,
+          "charsK": 150,
+          "clips": 200,
+          "priceMonthly": 269.0,
+          "priceAnnual": 219.0,
+          "note": "3,000 credits"
+        }
+      ]
+    },
+    {
+      "id": "synthesia",
+      "name": "Synthesia",
+      "badge": "SY",
+      "accent": "#2563eb",
+      "category": "AI Avatar Video",
+      "billingModel": "Base Allowance + Monthly Credit Packs",
+      "pricingUrl": "https://www.synthesia.io/pricing",
+      "perk": "Corporate training avatars • 140+ languages • SCORM export",
+      "bestFor": "Training courses, explainer videos, and enterprise localization",
+      "pros": [
+        "Clean slide-to-video studio built for tutorials and L&D teams",
+        "Low $19/mo Starter entry without watermarks",
+        "Strong multi-language dubbing and team review workflows"
+      ],
+      "cons": [
+        "Less flexible for fast-paced social/faceless YouTube editing",
+        "Higher volume requires Pro 2x–8x credit multipliers"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "minutes": 17,
+          "charsK": 17,
+          "clips": 15,
+          "priceMonthly": 19.0,
+          "priceAnnual": 14.0,
+          "note": "1,750 total credits"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "minutes": 65,
+          "charsK": 65,
+          "clips": 60,
+          "priceMonthly": 89.0,
+          "priceAnnual": 64.0,
+          "note": "6,500 total credits"
+        },
+        {
+          "id": "pro-2x",
+          "name": "Pro 2x",
+          "minutes": 130,
+          "charsK": 130,
+          "clips": 120,
+          "priceMonthly": 178.0,
+          "priceAnnual": 128.0,
+          "note": "13,000 credits"
+        },
+        {
+          "id": "pro-4x",
+          "name": "Pro 4x",
+          "minutes": 260,
+          "charsK": 260,
+          "clips": 240,
+          "priceMonthly": 356.0,
+          "priceAnnual": 256.0,
+          "note": "26,000 credits"
+        }
+      ]
+    },
+    {
+      "id": "opusclip",
+      "name": "OpusClip",
+      "badge": "OC",
+      "accent": "#10b981",
+      "category": "Short-Form Clips",
+      "billingModel": "1 Credit = 1 Min of Source Video",
+      "pricingUrl": "https://www.opus.pro/pricing",
+      "perk": "Long-to-short AI clipping • Virality score • Premiere/Resolve XML",
+      "bestFor": "Repurposing podcasts and YouTube videos into viral Shorts/Reels",
+      "pros": [
+        "Lowest per-minute cost for turning long-form videos into short clips",
+        "Pro plan includes AI B-roll, 2 seats, and Premiere/DaVinci export",
+        "50% annual billing discount ($14.50/mo for 300 mins/mo)"
+      ],
+      "cons": [
+        "Focused on clipping existing footage rather than pure TTS voiceover",
+        "Starter plan is monthly-only without AI B-roll"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "minutes": 150,
+          "charsK": 150,
+          "clips": 60,
+          "priceMonthly": 15.0,
+          "priceAnnual": 15.0,
+          "note": "150 credits • No watermark"
+        },
+        {
+          "id": "pro",
+          "name": "Pro (1 Pack)",
+          "minutes": 300,
+          "charsK": 300,
+          "clips": 150,
+          "priceMonthly": 29.0,
+          "priceAnnual": 14.5,
+          "note": "300 credits • AI B-roll"
+        },
+        {
+          "id": "pro-2x",
+          "name": "Pro (2 Packs)",
+          "minutes": 600,
+          "charsK": 600,
+          "clips": 300,
+          "priceMonthly": 58.0,
+          "priceAnnual": 29.0,
+          "note": "600 credits"
+        },
+        {
+          "id": "pro-4x",
+          "name": "Pro (4 Packs)",
+          "minutes": 1200,
+          "charsK": 1200,
+          "clips": 600,
+          "priceMonthly": 116.0,
+          "priceAnnual": 58.0,
+          "note": "1,200 credits"
+        }
+      ]
+    },
+    {
+      "id": "playht",
+      "name": "PlayHT",
+      "badge": "PH",
+      "accent": "#0ea5e9",
+      "category": "Voice / TTS",
+      "billingModel": "Character Tiers + Flat Unlimited Studio",
+      "pricingUrl": "https://play.ht/pricing/",
+      "perk": "Flat $99/mo Unlimited standard TTS • Ultra-low latency cloning",
+      "bestFor": "High-volume narration where flat unlimited pricing beats credit caps",
+      "pros": [
+        "Predictable $99/mo Unlimited tier avoids overage anxiety for heavy creators",
+        "Fast voice cloning with solid multi-accent English library",
+        "Direct WordPress/audio-article and API integrations"
+      ],
+      "cons": [
+        "Higher $39/mo entry price than ElevenLabs Starter ($6) or Creator ($22)",
+        "Audio-only platform—no built-in avatar or short-form video editor"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "creator",
+          "name": "Creator",
+          "minutes": 250,
+          "charsK": 250,
+          "clips": 100,
+          "priceMonthly": 39.0,
+          "priceAnnual": 31.2,
+          "note": "250k chars/mo"
+        },
+        {
+          "id": "unlimited",
+          "name": "Unlimited",
+          "minutes": 6000,
+          "charsK": 6000,
+          "clips": 1500,
+          "priceMonthly": 99.0,
+          "priceAnnual": 79.2,
+          "note": "Unlimited standard TTS"
+        }
+      ]
+    },
+    {
+      "id": "submagic",
+      "name": "Submagic",
+      "badge": "SM",
+      "accent": "#f59e0b",
+      "category": "Short-Form Clips",
+      "billingModel": "Monthly Credits per Seat (Video Length Tied)",
+      "pricingUrl": "https://www.submagic.co/pricing",
+      "perk": "Viral dynamic captions • Auto-zooms • Storyblocks B-roll",
+      "bestFor": "Polished Hormozi-style Shorts/Reels captions and automated B-roll",
+      "pros": [
+        "Fastest stylized captioning with emojis, sound effects, and auto-zooms",
+        "Pro & Business include Storyblocks B-roll and 2K/4K 60fps exports",
+        "Up to 40% discount on annual plans ($12–$41/mo)"
+      ],
+      "cons": [
+        "Starter caps video length at 2 minutes per clip",
+        "Not designed for long-form TTS voice synthesis or full dubbing"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "starter",
+          "name": "Starter",
+          "minutes": 30,
+          "charsK": 30,
+          "clips": 15,
+          "priceMonthly": 19.0,
+          "priceAnnual": 12.0,
+          "note": "45 credits • ~15 shorts"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "minutes": 100,
+          "charsK": 100,
+          "clips": 40,
+          "priceMonthly": 39.0,
+          "priceAnnual": 23.0,
+          "note": "120 credits • 2K + B-roll"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "minutes": 300,
+          "charsK": 300,
+          "clips": 100,
+          "priceMonthly": 69.0,
+          "priceAnnual": 41.0,
+          "note": "300 credits • 4K 60fps"
+        }
+      ]
+    },
+    {
+      "id": "openai-tts",
+      "name": "OpenAI TTS API",
+      "badge": "OA",
+      "accent": "#14b8a6",
+      "category": "Voice / TTS",
+      "isPayg": true,
+      "billingModel": "Pay-As-You-Go ($0.015–$0.030 / 1k chars)",
+      "pricingUrl": "https://openai.com/api/pricing/",
+      "perk": "$0/mo base • $15/1M chars (tts-1) • Zero wasted credits",
+      "bestFor": "Developers, indie games, and high-volume API narration at lowest raw cost",
+      "pros": [
+        "Zero monthly subscription floor—pay strictly for characters generated",
+        "Dramatically cheaper per million characters than consumer credit tiers",
+        "Simple REST API with gpt-4o-mini-tts steerability"
+      ],
+      "cons": [
+        "No self-serve voice cloning or web video dubbing studio",
+        "Requires basic API script or automation tool (e.g., n8n / Python)"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "tts-1",
+          "name": "tts-1 (Standard API)",
+          "minutes": 10000,
+          "charsK": 10000,
+          "clips": 2000,
+          "priceMonthly": 1.5,
+          "priceAnnual": 1.5,
+          "ratePer1kChars": 0.015,
+          "note": "$0.015 / 1k chars PAYG"
+        },
+        {
+          "id": "tts-1-hd",
+          "name": "tts-1-hd (HD API)",
+          "minutes": 10000,
+          "charsK": 10000,
+          "clips": 2000,
+          "priceMonthly": 3.0,
+          "priceAnnual": 3.0,
+          "ratePer1kChars": 0.03,
+          "note": "$0.030 / 1k chars PAYG"
+        }
+      ]
+    }
+  ]
+}

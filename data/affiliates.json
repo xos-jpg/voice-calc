@@ -1,0 +1,52 @@
+{
+  "_comment": "Replace url values with your approved affiliate tracking links (set isAffiliate: true). All outbound links automatically receive rel='nofollow sponsored noopener noreferrer'.",
+  "elevenlabs": {
+    "url": "https://elevenlabs.io/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Try ElevenLabs →",
+    "signupPortal": "https://elevenlabs.io/affiliates",
+    "tier": "Tier A (22% recurring for 12 mo, Stripe/PayPal)"
+  },
+  "heygen": {
+    "url": "https://www.heygen.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Explore HeyGen →",
+    "signupPortal": "https://www.heygen.com/affiliate",
+    "tier": "Tier A (35% recurring, PartnerStack/PayPal)"
+  },
+  "synthesia": {
+    "url": "https://www.synthesia.io/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "View Synthesia →",
+    "signupPortal": "https://www.synthesia.io/affiliates",
+    "tier": "Tier A (25% recurring, PartnerStack)"
+  },
+  "opusclip": {
+    "url": "https://www.opus.pro/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Start Clipping →",
+    "signupPortal": "https://www.opus.pro/affiliate",
+    "tier": "Tier A (25% recurring, FirstPromoter/PayPal)"
+  },
+  "playht": {
+    "url": "https://play.ht/pricing/",
+    "isAffiliate": false,
+    "ctaLabel": "View PlayHT →",
+    "signupPortal": "https://play.ht/affiliate-program/",
+    "tier": "Tier B (Recurring affiliate)"
+  },
+  "submagic": {
+    "url": "https://www.submagic.co/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Try Submagic →",
+    "signupPortal": "https://www.submagic.co/affiliate",
+    "tier": "Tier A (30% recurring, FirstPromoter)"
+  },
+  "openai-tts": {
+    "url": "https://openai.com/api/pricing/",
+    "isAffiliate": false,
+    "ctaLabel": "View API Pricing →",
+    "signupPortal": "https://platform.openai.com/",
+    "tier": "Editorial Trust (Pay-As-You-Go API benchmark)"
+  }
+}
