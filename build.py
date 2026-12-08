@@ -6,7 +6,7 @@ Builds clean static HTML, sitemap.xml, robots.txt, and Cloudflare _headers into 
 Cloudflare Pages settings:
   Build command: python3 build.py
   Build output directory: dist
-  Optional env var: SITE_URL (default: https://voice-calc-9rw.pages.dev)
+  Optional env var: SITE_URL (default: https://voice-cost.pages.dev)
 """
 
 from __future__ import annotations
@@ -25,10 +25,22 @@ ASSETS_DIR = ROOT / "assets"
 DIST_DIR = ROOT / "dist"
 
 SITE_NAME = "VoiceCalc"
-SITE_URL = os.environ.get("SITE_URL", "https://voice-calc-9rw.pages.dev").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://voice-cost.pages.dev").rstrip("/")
 GOOGLE_SITE_VERIFICATION = os.environ.get(
     "GOOGLE_SITE_VERIFICATION", "aP_2zYNYJBff1dwqJyeQqQfZZq56hZFyhSS7xeX3CPY"
 ).strip()
+
+BRAND_SVG = (
+    '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+    '<path d="M3.5 5v6M8 2.5v11M12.5 4.5v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+    "</svg>"
+)
+
+MENU_SVG = (
+    '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+    '<path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+    "</svg>"
+)
 
 
 def esc(value: Any) -> str:
@@ -57,6 +69,14 @@ def render_layout(
         if GOOGLE_SITE_VERIFICATION
         else ""
     )
+
+    def nav_attr(href: str) -> str:
+        if href == "/#calculator" and canonical_path == "/":
+            return ' aria-current="page"'
+        if href == canonical_path:
+            return ' aria-current="page"'
+        return ""
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,20 +94,21 @@ def render_layout(
   {extra_head}
 </head>
 <body>
-  <div class="disclosure-bar">
-    <div class="container">
-      <strong>Affiliate Disclosure:</strong> Some outbound links on {SITE_NAME} are affiliate links—if you sign up, we may earn a commission at zero extra cost to you. Rankings are sorted strictly by verified cost &amp; output capacity. <a href="/disclosure/">Read full disclosure</a>.
-    </div>
-  </div>
   <header class="site-header">
     <div class="container nav-row">
-      <a class="brand" href="/"><span class="brand-dot"></span>{SITE_NAME}</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="/#calculator">Calculator</a>
+      <a class="brand" href="/">
+        <span class="brand-mark">{BRAND_SVG}</span>
+        <span>{SITE_NAME}</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        {MENU_SVG}
+      </button>
+      <nav class="nav-links" id="primary-nav" aria-label="Primary">
+        <a href="/#calculator"{nav_attr('/#calculator')}>Calculator</a>
         <a href="/#scenarios">Usage Guides</a>
         <a href="/#comparisons">Comparisons</a>
-        <a href="/updates/">Live Updates</a>
-        <a href="/disclosure/">Disclosure</a>
+        <a href="/updates/"{nav_attr('/updates/')}>Updates</a>
+        <a href="/disclosure/"{nav_attr('/disclosure/')}>Disclosure</a>
       </nav>
     </div>
   </header>
@@ -97,7 +118,7 @@ def render_layout(
   <footer class="site-footer">
     <div class="container footer-row">
       <div>
-        <strong>{SITE_NAME}</strong> &middot; Independent AI Voice, Dubbing &amp; Video Cost Index &middot; Last verified: <span class="mono">{esc(last_verified)}</span><br />
+        <strong>{SITE_NAME}</strong> &middot; Independent AI Voice, Dubbing &amp; Video Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
         Prices and credit conversions are informational; always confirm final billing terms on the provider's official checkout page.
       </div>
       <div class="footer-links">
@@ -160,32 +181,35 @@ def build_index(
         separators=(",", ":"),
     )
 
-    scenario_cards = "\n".join(
-        f"""<a class="link-card" href="/calc/{esc(s['slug'])}/">
+    scenario_items = "\n".join(
+        f"""<a class="dir-item" href="/calc/{esc(s['slug'])}/" data-search="{esc((s['name'] + ' ' + s['summary'] + ' ' + s['category']).lower())}">
           <div>
-            <h3>{esc(s['name'])}</h3>
-            <p>{esc(s['summary'])}</p>
+            <div class="dir-item-title">{esc(s['name'])}</div>
+            <div class="dir-item-desc">{esc(s['summary'])}</div>
           </div>
-          <div class="link-meta">{esc(s['minutes'])} min &middot; {esc(s['charsK'])}k chars &middot; {esc(s['category'])}</div>
+          <div class="dir-item-meta">{esc(s['minutes'])}m &middot; {esc(s['charsK'])}k ch</div>
         </a>"""
         for s in scenarios
     )
 
     pairs = list(itertools.combinations(providers, 2))
-    compare_cards = "\n".join(
-        f"""<a class="link-card" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/">
+    compare_items = "\n".join(
+        f"""<a class="dir-item" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/" data-search="{esc((a['name'] + ' vs ' + b['name'] + ' ' + a['bestFor'] + ' ' + b['bestFor']).lower())}">
           <div>
-            <h3>{esc(a['name'])} vs {esc(b['name'])}</h3>
-            <p>{esc(a['bestFor'])} vs {esc(b['bestFor'])}.</p>
+            <div class="dir-item-title">{esc(a['name'])} vs {esc(b['name'])}</div>
+            <div class="dir-item-desc">{esc(a['bestFor'])} vs {esc(b['bestFor'])}</div>
           </div>
-          <div class="link-meta">From ${min(p['priceMonthly'] for p in a['plans']):.2f}/mo vs ${min(p['priceMonthly'] for p in b['plans']):.2f}/mo</div>
+          <div class="dir-item-meta">${min(p['priceMonthly'] for p in a['plans']):.2f} vs ${min(p['priceMonthly'] for p in b['plans']):.2f}/mo</div>
         </a>"""
         for a, b in pairs[:12]
     )
 
     recent_updates = "\n".join(
-        f"<li><span class='mono'>{esc(e['date'])}</span> &mdash; <strong>{esc(e['title'])}</strong>: {esc(e['details'])}</li>"
-        for e in changelog.get("entries", [])[:5]
+        f"""<li>
+          <span class="updates-date">{esc(e['date'])}</span>
+          <span><strong>{esc(e['title'])}</strong> &mdash; {esc(e['details'])}</span>
+        </li>"""
+        for e in changelog.get("entries", [])[:3]
     )
 
     schema = json.dumps(
@@ -201,104 +225,115 @@ def build_index(
     )
 
     body = f"""
-    <section class="hero">
-      <div class="eyebrow">&#9679; Verified 2026 Pricing &middot; {esc(last_verified)}</div>
-      <h1>Calculate Your True AI Voice, Dubbing &amp; Video Stack Cost</h1>
-      <p>Dial in your monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API</strong> with zero credit-math guesswork.</p>
-      <div class="meta-pills">
-        <span class="pill">Providers: <strong>{len(providers)}</strong></span>
-        <span class="pill">Usage Guides: <strong>{len(scenarios)}</strong></span>
-        <span class="pill">Comparisons: <strong>{len(pairs)}</strong></span>
-        <span class="pill">Zero Cookies</span>
-      </div>
+    <section class="hero hero-compact">
+      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides &middot; Zero Cookies</div>
+      <h1>AI Voice, Dubbing &amp; Video Cost Calculator</h1>
+      <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
     </section>
 
     <section class="section" id="calculator">
-      <div class="card calc-grid">
-        <div>
-          <h2 class="section-title" style="margin-bottom:4px;">1. Pick a Preset or Tune Your Monthly Output</h2>
-          <div class="section-sub">Click a creator workload preset to auto-fill sliders—or adjust minutes, characters, and billing cycle below.</div>
+      <div class="calc-layout">
+        <aside class="calc-panel" aria-label="Workload configuration">
+          <div class="panel-head">
+            <h2 class="panel-title">1. Your Monthly Output</h2>
+            <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+          </div>
+          <p class="panel-sub">Pick a creator preset or adjust sliders below.</p>
           <div class="chip-grid" id="scenario-chips"></div>
+
+          <div class="controls-stack">
+            <div class="control">
+              <label for="min-minutes">Audio / Dubbing <span id="minutes-val">100 min</span></label>
+              <input id="min-minutes" type="range" min="10" max="1000" step="10" value="100" />
+            </div>
+            <div class="control">
+              <label for="min-chars">Voice Characters <span id="chars-val">100k chars</span></label>
+              <input id="min-chars" type="range" min="10" max="1000" step="10" value="100" />
+            </div>
+            <div class="control">
+              <label for="min-clips">Short Clips / Exports <span id="clips-val">30 clips</span></label>
+              <input id="min-clips" type="range" min="5" max="200" step="5" value="30" />
+            </div>
+            <div class="control">
+              <label for="provider-category">Tool Category</label>
+              <select id="provider-category">
+                <option value="All">All Tools (Voice + Video + Clips)</option>
+                <option value="Voice / TTS">Voice / TTS &amp; API Only</option>
+                <option value="AI Avatar Video">AI Avatar &amp; Lip-Sync Video</option>
+                <option value="Short-Form Clips">Short-Form Clipping &amp; Captions</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="billing-cycle">Billing Cycle</label>
+              <div class="segmented" role="group" aria-label="Billing Cycle">
+                <button type="button" class="seg-btn active" data-billing-val="monthly">Monthly</button>
+                <button type="button" class="seg-btn" data-billing-val="annual">Annual (Discounted)</button>
+              </div>
+              <select id="billing-cycle" hidden>
+                <option value="monthly">Monthly Billing</option>
+                <option value="annual">Annual Billing (Discounted)</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <div class="results-panel">
+          <div class="summary-strip" id="savings-banner">Calculating savings...</div>
+          <div class="verdict-grid" id="verdict-cards"></div>
+
+          <div class="section-header">
+            <h2 class="section-title">Qualifying Plan Matrix</h2>
+            <span class="section-sub">Sorted strictly by lowest qualifying monthly cost</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Plan</th>
+                  <th>Category</th>
+                  <th class="num">Included Capacity</th>
+                  <th class="num">Eff. $/Min</th>
+                  <th class="price">Est. Price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+          <p class="disclosure-note">
+            <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. Rankings are sorted strictly by verified cost &amp; output capacity. <a href="/disclosure/">Read full disclosure</a>.
+          </p>
         </div>
-        <div class="controls-row">
-          <div class="control">
-            <label for="min-minutes">Audio / Dubbing <span id="minutes-val">100 min</span></label>
-            <input id="min-minutes" type="range" min="10" max="1000" step="10" value="100" />
-          </div>
-          <div class="control">
-            <label for="min-chars">Voice Characters <span id="chars-val">100k chars</span></label>
-            <input id="min-chars" type="range" min="10" max="1000" step="10" value="100" />
-          </div>
-          <div class="control">
-            <label for="min-clips">Short Clips / Exports <span id="clips-val">30 clips</span></label>
-            <input id="min-clips" type="range" min="5" max="200" step="5" value="30" />
-          </div>
-          <div class="control">
-            <label for="provider-category">Tool Category</label>
-            <select id="provider-category">
-              <option value="All">All Tools (Voice + Video + Clips)</option>
-              <option value="Voice / TTS">Voice / TTS &amp; API Only</option>
-              <option value="AI Avatar Video">AI Avatar &amp; Lip-Sync Video</option>
-              <option value="Short-Form Clips">Short-Form Clipping &amp; Captions</option>
-            </select>
-          </div>
-          <div class="control">
-            <label for="billing-cycle">Billing Cycle</label>
-            <select id="billing-cycle">
-              <option value="monthly">Monthly Billing</option>
-              <option value="annual">Annual Billing (Discounted)</option>
-            </select>
-          </div>
+      </div>
+    </section>
+
+    <section class="dir-section" id="directory">
+      <span id="scenarios"></span>
+      <span id="comparisons"></span>
+      <div class="dir-toolbar">
+        <div class="dir-tabs" role="tablist" aria-label="Browse usage guides and comparisons">
+          <button type="button" class="dir-tab active" role="tab" aria-selected="true" data-dir-tab="scenarios">Usage Guides ({len(scenarios)})</button>
+          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Tool Comparisons ({min(12, len(pairs))})</button>
         </div>
+        <input type="search" class="dir-search" id="directory-filter" placeholder="Filter guides or tools..." aria-label="Filter guides and comparisons" />
       </div>
 
-      <div class="savings-banner" id="savings-banner">Calculating savings...</div>
-      <div class="verdict-grid" id="verdict-cards"></div>
-
-      <div class="section-header" style="margin-top:8px;">
-        <h2 class="section-title">Full Qualifying Plan Matrix</h2>
-        <span class="section-sub">Sorted strictly by lowest qualifying monthly cost</span>
+      <div id="dir-panel-scenarios" role="tabpanel">
+        <div class="dir-grid">{scenario_items}</div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Provider</th>
-              <th>Plan</th>
-              <th>Category</th>
-              <th>Included Capacity</th>
-              <th>Eff. $/Min</th>
-              <th>Est. Price</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="results-body"></tbody>
-        </table>
+      <div id="dir-panel-comparisons" role="tabpanel" hidden>
+        <div class="dir-grid">{compare_items}</div>
       </div>
+      <div class="dir-empty" id="dir-empty" hidden>No matching guides or comparisons found.</div>
     </section>
 
-    <section class="section" id="scenarios">
+    <section class="updates-strip">
       <div class="section-header">
-        <h2 class="section-title">Exact Usage &amp; Volume Cost Guides</h2>
-        <span class="section-sub">Pre-calculated pricing for specific minute, character, and clip milestones</span>
-      </div>
-      <div class="grid-cards">{scenario_cards}</div>
-    </section>
-
-    <section class="section" id="comparisons">
-      <div class="section-header">
-        <h2 class="section-title">Head-to-Head Tool Comparisons</h2>
-        <span class="section-sub">Transparent credit limits, per-minute economics &amp; tradeoffs</span>
-      </div>
-      <div class="grid-cards">{compare_cards}</div>
-    </section>
-
-    <section class="section">
-      <div class="card">
         <h2 class="section-title">Latest Automated Pricing Checks</h2>
-        <ul style="margin:0;padding-left:18px;color:var(--muted);">{recent_updates}</ul>
-        <p style="margin:12px 0 0;"><a href="/updates/">View full changelog &rarr;</a></p>
+        <a href="/updates/" style="font-size:0.84rem;">View full changelog &rarr;</a>
       </div>
+      <ul class="updates-list">{recent_updates}</ul>
     </section>
 
     <script id="catalog-data" type="application/json">{catalog_json}</script>
@@ -335,12 +370,12 @@ def build_scenario_page(
     if human_ref > lowest and lowest > 0:
         annual_save = round((human_ref - lowest) * 12)
         savings_html = f"""
-        <div class="savings-banner">
+        <div class="summary-strip">
           <div>
-            <strong>AI Stack Savings vs. Traditional Production</strong><br />
-            <span style="font-size:0.86rem;color:var(--muted);">{esc(sc['humanRefName'])} (~${human_ref:,.0f}/mo) vs AI tools starting at ${lowest:.2f}/mo.</span>
+            <div class="summary-main"><strong>AI Stack Savings vs. Traditional Production</strong></div>
+            <div class="summary-sub">{esc(sc['humanRefName'])} (~${human_ref:,.0f}/mo) vs AI tools starting at ${lowest:.2f}/mo.</div>
           </div>
-          <div class="savings-amount">Save ~${annual_save:,}/year</div>
+          <div class="savings-pill">Save ~${annual_save:,}/yr</div>
         </div>
         """
 
@@ -349,41 +384,54 @@ def build_scenario_page(
           <td>
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
-              <div><strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-paas">PAYG API</span>' if prov.get('isPayg') else '')}<div style="font-size:0.78rem;color:var(--muted)">{esc(prov['perk'])}</div></div>
+              <div>
+                <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">PAYG API</span>' if prov.get('isPayg') else '')}
+                <div class="prov-sub">{esc(prov['perk'])}</div>
+              </div>
             </div>
           </td>
           <td class="mono">{esc(plan['name'])}</td>
           <td class="mono">{esc(prov['category'])}</td>
-          <td class="mono">{'Metered API' if prov.get('isPayg') else f"{plan['minutes']:,}m / {plan['charsK']:,}k ch"}</td>
-          <td class="mono">${(cost / max(1, sc['minutes'])):.2f}/min</td>
-          <td class="price">${cost:.2f}/mo</td>
-          <td><a class="cta-btn" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+          <td class="num mono">{'Metered API' if prov.get('isPayg') else f"{plan['minutes']:,}m / {plan['charsK']:,}k ch"}</td>
+          <td class="num mono">${(cost / max(1, sc['minutes'])):.2f}/min</td>
+          <td class="price">${cost:.2f}<span class="price-unit">/mo</span></td>
+          <td><a class="btn-row" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
         for i, (cost, prov, plan, aff) in enumerate(rows)
     )
 
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 10px;"><a href="/">&larr; Back to VoiceCalc Calculator</a></p>
-      <div class="eyebrow">Verified {esc(last_verified)} &middot; {esc(sc['category'])}</div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <a href="/#scenarios">Usage Guides</a>
+        <span>/</span>
+        <span>{esc(sc['name'])}</span>
+      </nav>
+      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {esc(sc['category'])}</div>
       <h1>{esc(sc['name'])} — 2026 Cost Breakdown</h1>
       <p>{esc(sc['summary'])}</p>
-      <div class="meta-pills">
-        <span class="pill">Minutes: <strong>{esc(sc['minutes'])} min/mo</strong></span>
-        <span class="pill">Characters: <strong>{esc(sc['charsK'])}k/mo</strong></span>
-        <span class="pill">Short Clips: <strong>{esc(sc['clips'])}/mo</strong></span>
+      <div class="stat-strip">
+        <div class="stat-cell"><span class="stat-label">Minutes</span><span class="stat-val">{esc(sc['minutes'])} min/mo</span></div>
+        <div class="stat-cell"><span class="stat-label">Characters</span><span class="stat-val">{esc(sc['charsK'])}k/mo</span></div>
+        <div class="stat-cell"><span class="stat-label">Short Clips</span><span class="stat-val">{esc(sc['clips'])}/mo</span></div>
+        <div class="stat-cell"><span class="stat-label">Category</span><span class="stat-val">{esc(sc['category'])}</span></div>
       </div>
     </section>
 
     <section class="section">
       {savings_html}
-      <div class="card" style="margin-bottom:22px;">
-        <h2 class="section-title" style="margin-bottom:8px;">Sizing Notes &amp; Credit-Saving Tip</h2>
-        <p style="margin:0 0 10px;color:var(--muted);">{esc(sc['sizingNotes'])}</p>
-        <p style="margin:0;color:#6ee7b7;font-size:0.9rem;"><strong>Pro Tip:</strong> {esc(sc['workflowTip'])}</p>
+      <div class="card" style="margin-bottom:20px;">
+        <h2 class="section-title" style="margin-bottom:6px;">Sizing Notes &amp; Credit-Saving Tip</h2>
+        <p style="margin:0 0 8px;color:var(--ink-secondary);font-size:0.9rem;">{esc(sc['sizingNotes'])}</p>
+        <p style="margin:0;color:var(--positive);font-size:0.88rem;"><strong>Pro Tip:</strong> {esc(sc['workflowTip'])}</p>
       </div>
 
-      <h2 class="section-title">Best Qualifying Plans for This Workload</h2>
+      <div class="section-header">
+        <h2 class="section-title">Best Qualifying Plans for This Workload</h2>
+        <span class="section-sub">Sorted by lowest monthly cost</span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -391,15 +439,18 @@ def build_scenario_page(
               <th>Provider</th>
               <th>Plan</th>
               <th>Category</th>
-              <th>Capacity</th>
-              <th>Eff. $/Min</th>
-              <th>Est. Price</th>
+              <th class="num">Capacity</th>
+              <th class="num">Eff. $/Min</th>
+              <th class="price">Est. Price</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>{tr_html}</tbody>
         </table>
       </div>
+      <p class="disclosure-note">
+        <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
+      </p>
     </section>
     """
     return render_layout(
@@ -426,20 +477,26 @@ def build_compare_page(
 
     def plan_rows(prov: dict[str, Any]) -> str:
         return "\n".join(
-            f"<tr><td class='mono'>{esc(p['name'])}</td><td class='mono'>{'PAYG' if prov.get('isPayg') else str(p['minutes']) + 'm'}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.2f}</td><td class='mono'>${p['priceAnnual']:.2f}</td></tr>"
+            f"<tr><td class='mono'>{esc(p['name'])}</td><td class='num mono'>{'PAYG' if prov.get('isPayg') else str(p['minutes']) + 'm'}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.2f}</td><td class='num mono'>${p['priceAnnual']:.2f}</td></tr>"
             for p in prov["plans"]
         )
 
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 10px;"><a href="/">&larr; Back to VoiceCalc Calculator</a></p>
-      <div class="eyebrow">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <a href="/#comparisons">Comparisons</a>
+        <span>/</span>
+        <span>{esc(a['name'])} vs {esc(b['name'])}</span>
+      </nav>
+      <div class="kicker"><span class="kicker-dot"></span>Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side breakdown of monthly tiers, annual discounts, credit models, and best use cases. <strong>{esc(cheaper)}</strong> offers the lower paid entry point.</p>
     </section>
 
     <section class="section">
-      <div class="table-wrap" style="margin-bottom:22px;">
+      <div class="table-wrap" style="margin-bottom:20px;">
         <table>
           <thead>
             <tr>
@@ -452,11 +509,11 @@ def build_compare_page(
             <tr><td><strong>Category</strong></td><td>{esc(a['category'])}</td><td>{esc(b['category'])}</td></tr>
             <tr><td><strong>Best For</strong></td><td>{esc(a['bestFor'])}</td><td>{esc(b['bestFor'])}</td></tr>
             <tr><td><strong>Billing Model</strong></td><td>{esc(a['billingModel'])}</td><td>{esc(b['billingModel'])}</td></tr>
-            <tr><td><strong>Entry Paid Tier</strong></td><td class="price">${min_a:.2f}/mo</td><td class="price">${min_b:.2f}/mo</td></tr>
+            <tr><td><strong>Entry Paid Tier</strong></td><td class="mono"><strong>${min_a:.2f}/mo</strong></td><td class="mono"><strong>${min_b:.2f}/mo</strong></td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
-              <td><a class="cta-btn" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
-              <td><a class="cta-btn" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
             </tr>
           </tbody>
         </table>
@@ -464,32 +521,35 @@ def build_compare_page(
 
       <div class="two-col">
         <div class="card">
-          <h2 class="section-title">{esc(a['name'])} Plans</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">{esc(a['name'])} Plans</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>Cap</th><th>Highlight</th><th>Monthly</th><th>Annual</th></tr></thead>
+              <thead><tr><th>Plan</th><th class="num">Cap</th><th>Highlight</th><th class="price">Monthly</th><th class="num">Annual</th></tr></thead>
               <tbody>{plan_rows(a)}</tbody>
             </table>
           </div>
-          <h3 style="margin:16px 0 6px;font-size:0.95rem;">Strengths</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in a['pros'])}</ul>
-          <h3 style="margin:12px 0 6px;font-size:0.95rem;">Tradeoffs</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in a['cons'])}</ul>
+          <h3 style="margin:16px 0 6px;font-size:0.9rem;">Strengths</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in a['pros'])}</ul>
+          <h3 style="margin:12px 0 6px;font-size:0.9rem;">Tradeoffs</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in a['cons'])}</ul>
         </div>
         <div class="card">
-          <h2 class="section-title">{esc(b['name'])} Plans</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">{esc(b['name'])} Plans</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>Cap</th><th>Highlight</th><th>Monthly</th><th>Annual</th></tr></thead>
+              <thead><tr><th>Plan</th><th class="num">Cap</th><th>Highlight</th><th class="price">Monthly</th><th class="num">Annual</th></tr></thead>
               <tbody>{plan_rows(b)}</tbody>
             </table>
           </div>
-          <h3 style="margin:16px 0 6px;font-size:0.95rem;">Strengths</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in b['pros'])}</ul>
-          <h3 style="margin:12px 0 6px;font-size:0.95rem;">Tradeoffs</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
+          <h3 style="margin:16px 0 6px;font-size:0.9rem;">Strengths</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['pros'])}</ul>
+          <h3 style="margin:12px 0 6px;font-size:0.9rem;">Tradeoffs</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
         </div>
       </div>
+      <p class="disclosure-note">
+        <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
+      </p>
     </section>
     """
     return render_layout(
@@ -503,20 +563,26 @@ def build_compare_page(
 
 def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
     items = "\n".join(
-        f"""<div class="card" style="margin-bottom:12px;">
-          <div class="mono" style="font-size:0.78rem;color:#a5b4fc;">{esc(e['date'])} &middot; {esc(e['type'].upper())}</div>
-          <h2 style="margin:4px 0 6px;font-size:1.05rem;">{esc(e['title'])}</h2>
-          <p style="margin:0;color:var(--muted);font-size:0.9rem;">{esc(e['details'])}</p>
+        f"""<div class="timeline-item">
+          <div class="timeline-meta">{esc(e['date'])} &middot; {esc(e['type'].upper())}</div>
+          <h2>{esc(e['title'])}</h2>
+          <p>{esc(e['details'])}</p>
         </div>"""
         for e in changelog.get("entries", [])
     )
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to VoiceCalc Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Updates</span>
+      </nav>
       <h1>Automated Pricing Verification Changelog</h1>
       <p>Our scheduled daily sync job checks official provider pricing pages and logs verified updates below.</p>
     </section>
-    <section class="section">{items}</section>
+    <section class="section">
+      <div class="timeline">{items}</div>
+    </section>
     """
     return render_layout(
         title=f"Live Updates & Pricing Changelog — {SITE_NAME}",
@@ -530,11 +596,15 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
 def build_disclosure_page(last_verified: str) -> str:
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to VoiceCalc Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Affiliate Disclosure</span>
+      </nav>
       <h1>Affiliate Disclosure &amp; Editorial Independence</h1>
     </section>
     <section class="section">
-      <div class="prose-card">
+      <div class="prose">
         <p><strong>{SITE_NAME}</strong> is an independent, free cost calculator funded through affiliate partnerships. In accordance with U.S. FTC 16 CFR Part 255 guidelines:</p>
         <ul>
           <li>Some outbound links to AI voice and video platforms are affiliate or referral links. If you subscribe through our links, we may earn a recurring commission at <strong>zero extra cost to you</strong>.</li>
@@ -557,11 +627,15 @@ def build_disclosure_page(last_verified: str) -> str:
 def build_privacy_page(last_verified: str) -> str:
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to VoiceCalc Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Privacy Policy</span>
+      </nav>
       <h1>Privacy Policy (Zero Cookies, Zero PII)</h1>
     </section>
     <section class="section">
-      <div class="prose-card">
+      <div class="prose">
         <p><strong>{SITE_NAME}</strong> is a static website built for maximum privacy:</p>
         <ul>
           <li><strong>No accounts or forms:</strong> We never collect emails, names, or payment information.</li>
@@ -638,6 +712,11 @@ def main() -> int:
 /assets/*
   Cache-Control: public, max-age=86400
 """,
+    )
+
+    write_page(
+        "_redirects",
+        "https://voice-calc-9rw.pages.dev/* https://voice-cost.pages.dev/:splat 301\n",
     )
 
     print(f"Built {len(urls)} pages into {DIST_DIR} (SITE_URL={SITE_URL})")

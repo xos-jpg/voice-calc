@@ -11,9 +11,9 @@ Static, zero-dependency cost calculator comparing **ElevenLabs, HeyGen, Synthesi
 2. In [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**:
    - **Build command**: `python3 build.py`
    - **Build output directory**: `dist`
-   - **Optional env var**: `SITE_URL=https://voice-calc.pages.dev`
+   - **Optional env var**: `SITE_URL=https://voice-cost.pages.dev`
    - **Optional env var**: `GOOGLE_SITE_VERIFICATION=<your-gsc-token>`
-3. Enable **Cloudflare Web Analytics** (free, cookieless) and submit `https://voice-calc.pages.dev/sitemap.xml` in Google Search Console.
+3. Enable **Cloudflare Web Analytics** (free, cookieless) and submit `https://voice-cost.pages.dev/sitemap.xml` in Google Search Console.
 
 ## 2. Wire Recurring Affiliate Links (1 File)
 Update `data/affiliates.json` (set `"isAffiliate": true`) after joining:
