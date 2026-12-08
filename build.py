@@ -6,7 +6,7 @@ Builds clean static HTML, sitemap.xml, robots.txt, and Cloudflare _headers into 
 Cloudflare Pages settings:
   Build command: python3 build.py
   Build output directory: dist
-  Optional env var: SITE_URL (default: https://voice-calc.pages.dev)
+  Optional env var: SITE_URL (default: https://voice-calc-9rw.pages.dev)
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ ASSETS_DIR = ROOT / "assets"
 DIST_DIR = ROOT / "dist"
 
 SITE_NAME = "VoiceCalc"
-SITE_URL = os.environ.get("SITE_URL", "https://voice-calc.pages.dev").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://voice-calc-9rw.pages.dev").rstrip("/")
 GOOGLE_SITE_VERIFICATION = os.environ.get(
     "GOOGLE_SITE_VERIFICATION", "aP_2zYNYJBff1dwqJyeQqQfZZq56hZFyhSS7xeX3CPY"
 ).strip()

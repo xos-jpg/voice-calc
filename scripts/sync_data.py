@@ -23,7 +23,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-USER_AGENT = "VoiceCalc-PricingMonitor/1.0 (+https://voice-calc.pages.dev)"
+USER_AGENT = "VoiceCalc-PricingMonitor/1.0 (+https://voice-calc-9rw.pages.dev)"
 PRICE_RE = re.compile(r"\$\d+(?:\.\d{1,2})?")
 
 
