@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-09",
+      "type": "pricing_diff",
+      "title": "Synthesia pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://www.synthesia.io/pricing (HTTP 200). Review tiers if needed."
+    },
+    {
       "date": "2026-12-08",
       "type": "baseline",
       "title": "Initial 2026 AI Voice, Dubbing & Video Pricing Index Launched",

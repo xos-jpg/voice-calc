@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-08",
+  "lastVerified": "2026-12-09",
   "providers": [
     {
       "id": "elevenlabs",
@@ -201,7 +201,7 @@
           "note": "26,000 credits"
         }
       ],
-      "priceFingerprint": "5ea1dbe9caca"
+      "priceFingerprint": "106ffa02e8d1"
     },
     {
       "id": "opusclip",
