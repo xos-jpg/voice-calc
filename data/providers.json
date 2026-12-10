@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-09",
+  "lastVerified": "2026-12-10",
   "providers": [
     {
       "id": "elevenlabs",
@@ -73,7 +73,10 @@
           "note": "10 seats + SLA"
         }
       ],
-      "priceFingerprint": "3fa696cf65fc"
+      "priceFingerprint": "3fa696cf65fc",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 17,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "heygen",
@@ -137,7 +140,10 @@
           "note": "3,000 credits"
         }
       ],
-      "priceFingerprint": "7b50688a987d"
+      "priceFingerprint": "7b50688a987d",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 7,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "synthesia",
@@ -201,7 +207,9 @@
           "note": "26,000 credits"
         }
       ],
-      "priceFingerprint": "106ffa02e8d1"
+      "priceFingerprint": "106ffa02e8d1",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 2
     },
     {
       "id": "opusclip",
@@ -265,7 +273,10 @@
           "note": "1,200 credits"
         }
       ],
-      "priceFingerprint": "fe5f6d873eb4"
+      "priceFingerprint": "fe5f6d873eb4",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 8,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "playht",
@@ -308,7 +319,8 @@
           "priceAnnual": 79.2,
           "note": "Unlimited standard TTS"
         }
-      ]
+      ],
+      "lastHttpStatus": 0
     },
     {
       "id": "submagic",
@@ -362,7 +374,10 @@
           "note": "300 credits \u2022 4K 60fps"
         }
       ],
-      "priceFingerprint": "55bfc34051e3"
+      "priceFingerprint": "55bfc34051e3",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 21,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "openai-tts",
@@ -409,7 +424,10 @@
           "note": "$0.030 / 1k chars PAYG"
         }
       ],
-      "priceFingerprint": "8452d42632e7"
+      "priceFingerprint": "8452d42632e7",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 5,
+      "lastVerified": "2026-12-10"
     }
   ]
 }
