@@ -226,7 +226,7 @@ def build_index(
 
     body = f"""
     <section class="hero hero-compact">
-      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides &middot; Zero Cookies</div>
+      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides</div>
       <h1>AI Voice, Dubbing &amp; Video Cost Calculator</h1>
       <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
     </section>
@@ -409,7 +409,7 @@ def build_scenario_page(
         <span>/</span>
         <span>{esc(sc['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {esc(sc['category'])}</div>
+      <div class="kicker">Verified {esc(last_verified)} &middot; {esc(sc['category'])}</div>
       <h1>{esc(sc['name'])} — 2026 Cost Breakdown</h1>
       <p>{esc(sc['summary'])}</p>
       <div class="stat-strip">
@@ -490,7 +490,7 @@ def build_compare_page(
         <span>/</span>
         <span>{esc(a['name'])} vs {esc(b['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
+      <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side breakdown of monthly tiers, annual discounts, credit models, and best use cases. <strong>{esc(cheaper)}</strong> offers the lower paid entry point.</p>
     </section>
@@ -578,14 +578,14 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
         <span>Updates</span>
       </nav>
       <h1>Automated Pricing Verification Changelog</h1>
-      <p>Our scheduled daily sync job checks official provider pricing pages and logs verified updates below.</p>
+      <p>Official provider pricing pages are checked regularly; changes are logged below.</p>
     </section>
     <section class="section">
       <div class="timeline">{items}</div>
     </section>
     """
     return render_layout(
-        title=f"Live Updates & Pricing Changelog — {SITE_NAME}",
+        title=f"Pricing Changelog — {SITE_NAME}",
         description=f"Automated log of AI voice, dubbing, and video pricing updates tracked by {SITE_NAME}.",
         canonical_path="/updates/",
         body_html=body,
@@ -632,14 +632,14 @@ def build_privacy_page(last_verified: str) -> str:
         <span>/</span>
         <span>Privacy Policy</span>
       </nav>
-      <h1>Privacy Policy (Zero Cookies, Zero PII)</h1>
+      <h1>Privacy Policy</h1>
     </section>
     <section class="section">
       <div class="prose">
         <p><strong>{SITE_NAME}</strong> is a static website built for maximum privacy:</p>
         <ul>
           <li><strong>No accounts or forms:</strong> We never collect emails, names, or payment information.</li>
-          <li><strong>Zero tracking cookies:</strong> All slider calculations run 100% locally in your browser with zero advertising cookies.</li>
+          <li><strong>Zero tracking cookies:</strong> No tracking or advertising cookies are used.</li>
           <li><strong>Cookieless aggregate analytics:</strong> We use Cloudflare Web Analytics solely to count aggregate pageviews without cross-site tracking.</li>
           <li><strong>Third-party links:</strong> Clicking an outbound provider link subjects you to that provider's privacy policy.</li>
         </ul>
@@ -711,13 +711,19 @@ def main() -> int:
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /assets/*
   Cache-Control: public, max-age=86400
+/go/*
+  X-Robots-Tag: noindex, nofollow
 """,
     )
 
-    write_page(
-        "_redirects",
-        "https://voice-calc-9rw.pages.dev/* https://voice-cost.pages.dev/:splat 301\n",
-    )
+    redirect_lines = [
+        "https://voice-calc-9rw.pages.dev/* https://voice-cost.pages.dev/:splat 301"
+    ] + [
+        f"/go/{k} {v['url']} 302"
+        for k, v in affiliates.items()
+        if not k.startswith("_") and isinstance(v, dict) and v.get("url")
+    ]
+    write_page("_redirects", "\n".join(redirect_lines) + "\n")
 
     print(f"Built {len(urls)} pages into {DIST_DIR} (SITE_URL={SITE_URL})")
     return 0

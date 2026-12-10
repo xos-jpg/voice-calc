@@ -15,6 +15,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -49,17 +50,27 @@ def main() -> int:
     changelog: dict[str, Any] = json.loads(changelog_path.read_text(encoding="utf-8"))
 
     changes: list[dict[str, str]] = []
-    checked = 0
+    summary_rows: list[str] = []
+    total_with_url = 0
+    valid_checked = 0
 
     for prov in providers_data.get("providers", []):
         url = prov.get("pricingUrl")
         if not url:
             continue
+        total_with_url += 1
         try:
             status, digest, prices = fetch_price_fingerprint(url)
-            checked += 1
+            prov["lastHttpStatus"] = status
+            prov["priceTokenCount"] = len(prices)
+            if len(prices) < 3:
+                summary_rows.append(f"| `{prov['id']}` | HTTP {status} | {len(prices)} tokens (skipped JS/thin) |")
+                print(f"[skip] {prov['id']}: HTTP {status}, only {len(prices)} price tokens (<3)")
+                continue
+            valid_checked += 1
+            prov["lastVerified"] = today
             old_digest = prov.get("priceFingerprint")
-            if old_digest and old_digest != digest and prices:
+            if old_digest and old_digest != digest:
                 changes.append(
                     {
                         "date": today,
@@ -69,15 +80,24 @@ def main() -> int:
                     }
                 )
             prov["priceFingerprint"] = digest
+            summary_rows.append(f"| `{prov['id']}` | HTTP {status} | {len(prices)} tokens (`{digest}`) |")
             print(f"[ok] {prov['id']}: HTTP {status}, {len(prices)} price tokens ({digest})")
         except Exception as exc:
+            prov["lastHttpStatus"] = 0
+            summary_rows.append(f"| `{prov['id']}` | ERR | `{exc}` |")
             print(f"[warn] {prov['id']} ({url}): {exc}", file=sys.stderr)
 
-    if checked > 0:
+    if valid_checked >= max(1, total_with_url // 2):
         providers_data["lastVerified"] = today
 
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if step_summary:
+        with open(step_summary, "a", encoding="utf-8") as fh:
+            fh.write(f"### Pricing Sync ({today})\n\n| Provider | Status | Details |\n| :--- | :--- | :--- |\n")
+            fh.write("\n".join(summary_rows) + f"\n\nValid: {valid_checked}/{total_with_url}, Changes: {len(changes)}\n")
+
     if args.dry_run:
-        print(f"[dry-run] Checked {checked} providers, {len(changes)} changes detected.")
+        print(f"[dry-run] Validated {valid_checked}/{total_with_url} providers, {len(changes)} changes detected.")
         return 0
 
     if changes:
@@ -85,10 +105,10 @@ def main() -> int:
         changelog["entries"] = (changes + entries)[:50]
         changelog_path.write_text(json.dumps(changelog, indent=2) + "\n", encoding="utf-8")
 
-    if checked > 0:
+    if total_with_url > 0:
         providers_path.write_text(json.dumps(providers_data, indent=2) + "\n", encoding="utf-8")
 
-    print(f"Sync complete: checked={checked}, changes={len(changes)}")
+    print(f"Sync complete: valid={valid_checked}/{total_with_url}, changes={len(changes)}")
     return 0
 
 
