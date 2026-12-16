@@ -23,8 +23,10 @@ jobs:
       - name: Run pricing verification sync
         run: python3 scripts/sync_data.py
 
-      - name: Verify static build passes
-        run: python3 build.py
+      - name: Verify static build & audit pass
+        run: |
+          python3 build.py
+          python3 scripts/audit_site.py
 
       - name: Commit and push data updates if changed
         run: |

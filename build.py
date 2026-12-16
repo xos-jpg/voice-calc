@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Zero-dependency Static Site Generator for VoiceCalc.
-Builds clean static HTML, sitemap.xml, robots.txt, and Cloudflare _headers into dist/.
+Builds clean static HTML, sitemap.xml, robots.txt, 404.html, and Cloudflare _headers/_redirects into dist/.
 
 Cloudflare Pages settings:
   Build command: python3 build.py
@@ -18,6 +18,7 @@ import os
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -47,6 +48,75 @@ def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 
+def json_ld(payload: dict[str, Any]) -> str:
+    raw = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def breadcrumb_schema(items: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx,
+                    "name": name,
+                    "item": f"{SITE_URL}{path}",
+                }
+                for idx, (name, path) in enumerate(items, start=1)
+            ],
+        }
+    )
+
+
+def faq_schema_block(faqs: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": ans},
+                }
+                for q, ans in faqs
+            ],
+        }
+    )
+
+
+def render_faq_section(faqs: list[tuple[str, str]]) -> str:
+    items = "\n".join(
+        f"""<div class="faq-item">
+          <h3>{esc(q)}</h3>
+          <p>{esc(ans)}</p>
+        </div>"""
+        for q, ans in faqs
+    )
+    return f"""
+      <section class="faq-section">
+        <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
+        <div class="faq-list">{items}</div>
+      </section>
+    """
+
+
+def render_related_section(title: str, links: list[tuple[str, str, str]]) -> str:
+    cards = "\n".join(
+        f'<a class="related-card" href="{esc(href)}"><strong>{esc(label)}</strong><span>{esc(meta)}</span></a>'
+        for label, meta, href in links
+    )
+    return f"""
+      <section class="related-section">
+        <h2 class="section-title">{esc(title)}</h2>
+        <div class="related-grid">{cards}</div>
+      </section>
+    """
+
+
 def load_data() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     providers = json.loads((DATA_DIR / "providers.json").read_text(encoding="utf-8"))
     scenarios = json.loads((DATA_DIR / "scenarios.json").read_text(encoding="utf-8"))
@@ -64,6 +134,7 @@ def render_layout(
     extra_head: str = "",
 ) -> str:
     canonical = f"{SITE_URL}{canonical_path}"
+    og_image = f"{SITE_URL}/assets/og-card.png"
     gsc_meta = (
         f'<meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}" />'
         if GOOGLE_SITE_VERIFICATION
@@ -85,10 +156,19 @@ def render_layout(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}" />
   <link rel="canonical" href="{esc(canonical)}" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta property="og:site_name" content="{esc(SITE_NAME)}" />
   <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{esc(canonical)}" />
+  <meta property="og:image" content="{esc(og_image)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{esc(title)}" />
+  <meta name="twitter:description" content="{esc(description)}" />
+  <meta name="twitter:image" content="{esc(og_image)}" />
   {gsc_meta}
   <link rel="stylesheet" href="/assets/styles.css" />
   {extra_head}
@@ -107,6 +187,7 @@ def render_layout(
         <a href="/#calculator"{nav_attr('/#calculator')}>Calculator</a>
         <a href="/#scenarios">Usage Guides</a>
         <a href="/#comparisons">Comparisons</a>
+        <a href="/about/"{nav_attr('/about/')}>About</a>
         <a href="/updates/"{nav_attr('/updates/')}>Updates</a>
         <a href="/disclosure/"{nav_attr('/disclosure/')}>Disclosure</a>
       </nav>
@@ -116,16 +197,26 @@ def render_layout(
     {body_html}
   </main>
   <footer class="site-footer">
-    <div class="container footer-row">
-      <div>
-        <strong>{SITE_NAME}</strong> &middot; Independent AI Voice, Dubbing &amp; Video Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
-        Prices and credit conversions are informational; always confirm final billing terms on the provider's official checkout page.
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <strong>{SITE_NAME}</strong> &middot; Independent AI Voice, Dubbing &amp; Video Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
+          Prices and credit conversions are informational; always confirm final billing terms on the provider's official checkout page.
+        </div>
+        <div class="footer-links">
+          <a href="/about/">About &amp; Methodology</a>
+          <a href="/contact/">Contact</a>
+          <a href="/updates/">Changelog</a>
+          <a href="/disclosure/">Affiliate Disclosure</a>
+          <a href="/privacy/">Privacy (No Cookies)</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="/updates/">Changelog</a>
-        <a href="/disclosure/">Affiliate Disclosure</a>
-        <a href="/privacy/">Privacy (No Cookies)</a>
-        <a href="/sitemap.xml">Sitemap</a>
+      <div class="network-strip" aria-label="Sister Cost Calculators">
+        <span class="network-label">Sister Calculators:</span>
+        <a href="https://selfhost-cost.pages.dev/" target="_blank" rel="noopener">SelfHostCost (VPS &amp; Cloud)</a>
+        <a href="https://creator-stack-cost.pages.dev/" target="_blank" rel="noopener">CreatorStackCost (Email &amp; Courses)</a>
+        <span class="network-current">VoiceCalc (AI Voice &amp; Video)</span>
       </div>
     </div>
   </footer>
@@ -154,7 +245,7 @@ def cheapest_plan_for(
         elif prov["category"] == "Voice / TTS":
             ok = p["charsK"] >= chars_k and p["minutes"] >= minutes
         elif prov["category"] == "Short-Form Clips":
-            ok = p["clips"] >= clips or p["minutes"] >= minutes
+            ok = p["clips"] >= clips
         else:
             ok = p["minutes"] >= minutes
         if ok:
@@ -179,7 +270,7 @@ def build_index(
     catalog_json = json.dumps(
         {"providers": providers, "scenarios": scenarios, "affiliates": affiliates},
         separators=(",", ":"),
-    )
+    ).replace("</", "<\\/")
 
     scenario_items = "\n".join(
         f"""<a class="dir-item" href="/calc/{esc(s['slug'])}/" data-search="{esc((s['name'] + ' ' + s['summary'] + ' ' + s['category']).lower())}">
@@ -201,7 +292,7 @@ def build_index(
           </div>
           <div class="dir-item-meta">${min(p['priceMonthly'] for p in a['plans']):.2f} vs ${min(p['priceMonthly'] for p in b['plans']):.2f}/mo</div>
         </a>"""
-        for a, b in pairs[:12]
+        for a, b in pairs
     )
 
     recent_updates = "\n".join(
@@ -212,7 +303,7 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
-    schema = json.dumps(
+    schema = json_ld(
         {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -226,7 +317,7 @@ def build_index(
 
     body = f"""
     <section class="hero hero-compact">
-      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides</div>
+      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides &middot; {len(pairs)} Comparisons</div>
       <h1>AI Voice, Dubbing &amp; Video Cost Calculator</h1>
       <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
     </section>
@@ -236,7 +327,11 @@ def build_index(
         <aside class="calc-panel" aria-label="Workload configuration">
           <div class="panel-head">
             <h2 class="panel-title">1. Your Monthly Output</h2>
-            <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            <div class="panel-actions">
+              <button type="button" class="reset-btn" id="copy-md">Copy MD</button>
+              <button type="button" class="reset-btn" id="copy-calc-link">Copy Link</button>
+              <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            </div>
           </div>
           <p class="panel-sub">Pick a creator preset or adjust sliders below.</p>
           <div class="chip-grid" id="scenario-chips"></div>
@@ -278,8 +373,19 @@ def build_index(
         </aside>
 
         <div class="results-panel">
-          <div class="summary-strip" id="savings-banner">Calculating savings...</div>
+          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating savings...</div>
           <div class="verdict-grid" id="verdict-cards"></div>
+
+          <div class="curve-card" id="curve-card" aria-label="Output scaling cost curve">
+            <div class="curve-head">
+              <div>
+                <h2 class="section-title">Output Scaling Cost Curve</h2>
+                <span class="section-sub">Lowest qualifying monthly cost from 30 to 600 minutes/month</span>
+              </div>
+              <div class="curve-legend" id="curve-legend"></div>
+            </div>
+            <div class="curve-wrap" id="curve-svg-wrap"></div>
+          </div>
 
           <div class="section-header">
             <h2 class="section-title">Qualifying Plan Matrix</h2>
@@ -314,7 +420,7 @@ def build_index(
       <div class="dir-toolbar">
         <div class="dir-tabs" role="tablist" aria-label="Browse usage guides and comparisons">
           <button type="button" class="dir-tab active" role="tab" aria-selected="true" data-dir-tab="scenarios">Usage Guides ({len(scenarios)})</button>
-          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Tool Comparisons ({min(12, len(pairs))})</button>
+          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Tool Comparisons ({len(pairs)})</button>
         </div>
         <input type="search" class="dir-search" id="directory-filter" placeholder="Filter guides or tools..." aria-label="Filter guides and comparisons" />
       </div>
@@ -344,12 +450,13 @@ def build_index(
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
-        extra_head=f'<script type="application/ld+json">{schema}</script>',
+        extra_head=schema,
     )
 
 
 def build_scenario_page(
     sc: dict[str, Any],
+    all_scenarios: list[dict[str, Any]],
     providers: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
@@ -365,10 +472,14 @@ def build_scenario_page(
     rows.sort(key=lambda x: x[0])
 
     lowest = rows[0][0] if rows else 0.0
+    winner_name = rows[0][1]["name"] if rows else "an AI platform"
+    winner_plan = rows[0][2]["name"] if rows else "Starter"
+    per_min_low = lowest / max(1, sc["minutes"])
     human_ref = float(sc.get("humanRefMonthly") or 0)
+    annual_save = round((human_ref - lowest) * 12) if (human_ref > lowest and lowest > 0) else 0
+
     savings_html = ""
-    if human_ref > lowest and lowest > 0:
-        annual_save = round((human_ref - lowest) * 12)
+    if annual_save > 0:
         savings_html = f"""
         <div class="summary-strip">
           <div>
@@ -395,11 +506,47 @@ def build_scenario_page(
           <td class="num mono">{'Metered API' if prov.get('isPayg') else f"{plan['minutes']:,}m / {plan['charsK']:,}k ch"}</td>
           <td class="num mono">${(cost / max(1, sc['minutes'])):.2f}/min</td>
           <td class="price">${cost:.2f}<span class="price-unit">/mo</span></td>
-          <td><a class="btn-row" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
         for i, (cost, prov, plan, aff) in enumerate(rows)
     )
 
+    faqs = [
+        (
+            f"What is the cheapest AI tool for {sc['name']}?",
+            f"For {sc['minutes']} min/mo ({sc['charsK']}k chars, {sc['clips']} clips), {winner_name} ({winner_plan}) starts at ${lowest:.2f}/mo (~${per_min_low:.2f}/min).",
+        ),
+        (
+            f"How much does this AI workflow save vs traditional production?",
+            f"Compared to {sc['humanRefName']} (~${human_ref:,.0f}/mo), an AI stack starting at ${lowest:.2f}/mo saves roughly ${annual_save:,}/year."
+            if annual_save > 0
+            else f"An AI stack for this workload starts at ${lowest:.2f}/mo with predictable monthly credit or API billing.",
+        ),
+        (
+            f"How can I minimize wasted AI credits for {sc['name']}?",
+            sc["workflowTip"],
+        ),
+    ]
+
+    siblings = [s for s in all_scenarios if s["slug"] != sc["slug"]][:3]
+    top_ids = [prov["id"] for _, prov, _, _ in rows[:3]]
+    pair_links: list[tuple[str, str, str]] = []
+    for p1, p2 in itertools.combinations(providers, 2):
+        if p1["id"] in top_ids or p2["id"] in top_ids:
+            pair_links.append((f"{p1['name']} vs {p2['name']}", "Head-to-head AI pricing", f"/compare/{p1['id']}-vs-{p2['id']}/"))
+        if len(pair_links) >= 3:
+            break
+    related_links = [
+        (s["name"], f"{s['minutes']}m · {s['charsK']}k chars", f"/calc/{s['slug']}/")
+        for s in siblings
+    ] + pair_links
+
+    calc_qs = urlencode({
+        "mins": min(1000, sc["minutes"]),
+        "chars": min(1000, sc["charsK"]),
+        "clips": min(200, sc["clips"]),
+        "cat": sc["category"],
+    })
     body = f"""
     <section class="hero">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -412,6 +559,9 @@ def build_scenario_page(
       <div class="kicker">Verified {esc(last_verified)} &middot; {esc(sc['category'])}</div>
       <h1>{esc(sc['name'])} — 2026 Cost Breakdown</h1>
       <p>{esc(sc['summary'])}</p>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?{esc(calc_qs)}#calculator">Customize this workload in Calculator &rarr;</a>
+      </div>
       <div class="stat-strip">
         <div class="stat-cell"><span class="stat-label">Minutes</span><span class="stat-val">{esc(sc['minutes'])} min/mo</span></div>
         <div class="stat-cell"><span class="stat-label">Characters</span><span class="stat-val">{esc(sc['charsK'])}k/mo</span></div>
@@ -448,23 +598,29 @@ def build_scenario_page(
           <tbody>{tr_html}</tbody>
         </table>
       </div>
+      {render_faq_section(faqs)}
+      {render_related_section("Related Usage Guides & Comparisons", related_links)}
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("Usage Guides", "/#scenarios"), (sc["name"], f"/calc/{sc['slug']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"{sc['name']} — 2026 AI Pricing Comparison ({SITE_NAME})",
         description=sc["summary"],
         canonical_path=f"/calc/{sc['slug']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=extra,
     )
 
 
 def build_compare_page(
     a: dict[str, Any],
     b: dict[str, Any],
+    providers: list[dict[str, Any]],
+    scenarios: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
 ) -> str:
@@ -473,13 +629,43 @@ def build_compare_page(
 
     min_a = min(p["priceMonthly"] for p in a["plans"])
     min_b = min(p["priceMonthly"] for p in b["plans"])
+    ann_a = min(p["priceAnnual"] for p in a["plans"])
+    ann_b = min(p["priceAnnual"] for p in b["plans"])
     cheaper = a["name"] if min_a <= min_b else b["name"]
+
+    faqs = [
+        (
+            f"Is {a['name']} or {b['name']} cheaper to start?",
+            f"{a['name']} starts at ${min_a:.2f}/mo (${ann_a:.2f}/mo annual), while {b['name']} starts at ${min_b:.2f}/mo (${ann_b:.2f}/mo annual). {cheaper} offers the lower monthly entry point.",
+        ),
+        (
+            f"How do {a['name']} and {b['name']} bill for AI usage?",
+            f"{a['name']} uses {a['billingModel']}. {b['name']} uses {b['billingModel']}.",
+        ),
+        (
+            f"Which tool is better for my workflow: {a['name']} or {b['name']}?",
+            f"Choose {a['name']} for {a['bestFor'].lower()}. Choose {b['name']} for {b['bestFor'].lower()}.",
+        ),
+    ]
 
     def plan_rows(prov: dict[str, Any]) -> str:
         return "\n".join(
             f"<tr><td class='mono'>{esc(p['name'])}</td><td class='num mono'>{'PAYG' if prov.get('isPayg') else str(p['minutes']) + 'm'}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.2f}</td><td class='num mono'>${p['priceAnnual']:.2f}</td></tr>"
             for p in prov["plans"]
         )
+
+    other_pairs: list[tuple[str, str, str]] = []
+    for p1, p2 in itertools.combinations(providers, 2):
+        if {p1["id"], p2["id"]} == {a["id"], b["id"]}:
+            continue
+        if a["id"] in (p1["id"], p2["id"]) or b["id"] in (p1["id"], p2["id"]):
+            other_pairs.append((f"{p1['name']} vs {p2['name']}", "AI tool pricing comparison", f"/compare/{p1['id']}-vs-{p2['id']}/"))
+        if len(other_pairs) >= 4:
+            break
+    guide_links = [
+        (s["name"], f"{s['minutes']}m · {s['category']}", f"/calc/{s['slug']}/")
+        for s in scenarios[:2]
+    ]
 
     body = f"""
     <section class="hero">
@@ -493,6 +679,9 @@ def build_compare_page(
       <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side breakdown of monthly tiers, annual discounts, credit models, and best use cases. <strong>{esc(cheaper)}</strong> offers the lower paid entry point.</p>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?mins=100&amp;chars=100&amp;clips=30#calculator">Test your exact output in Calculator &rarr;</a>
+      </div>
     </section>
 
     <section class="section">
@@ -510,10 +699,11 @@ def build_compare_page(
             <tr><td><strong>Best For</strong></td><td>{esc(a['bestFor'])}</td><td>{esc(b['bestFor'])}</td></tr>
             <tr><td><strong>Billing Model</strong></td><td>{esc(a['billingModel'])}</td><td>{esc(b['billingModel'])}</td></tr>
             <tr><td><strong>Entry Paid Tier</strong></td><td class="mono"><strong>${min_a:.2f}/mo</strong></td><td class="mono"><strong>${min_b:.2f}/mo</strong></td></tr>
+            <tr><td><strong>Entry Annual Rate</strong></td><td class="mono">${ann_a:.2f}/mo</td><td class="mono">${ann_b:.2f}/mo</td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
-              <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
-              <td><a class="btn-row" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
             </tr>
           </tbody>
         </table>
@@ -547,17 +737,100 @@ def build_compare_page(
           <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
         </div>
       </div>
+
+      {render_faq_section(faqs)}
+      {render_related_section("Related Comparisons & Usage Guides", other_pairs + guide_links)}
+
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"{a['name']} vs {b['name']} Pricing & Credits (2026) — {SITE_NAME}",
         description=f"Compare {a['name']} (from ${min_a:.2f}/mo) vs {b['name']} (from ${min_b:.2f}/mo) for AI voiceovers, dubbing, and video creation.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=extra,
+    )
+
+
+def build_about_page(last_verified: str, provider_count: int) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>About &amp; Methodology</span>
+      </nav>
+      <h1>About {SITE_NAME} &amp; Credit Normalization</h1>
+      <p>How we normalize opaque AI credits, characters, and export minutes across {provider_count} voice, dubbing, and video platforms.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Why We Built This Index</h2>
+        <p>AI voice and video tools rarely use the same unit: ElevenLabs bills in characters/credits, HeyGen and Synthesia bill in rendering credits per minute, OpusClip bills in source minutes, and OpenAI TTS bills strictly pay-as-you-go per 1,000 characters. <strong>{SITE_NAME}</strong> converts every tier to an apples-to-apples monthly and per-minute cost.</p>
+        <h2>Normalization Rules</h2>
+        <ul>
+          <li><strong>Voice / TTS Plans:</strong> Require both included character allowance and estimated spoken minutes (~1,000 characters &approx; 1 minute of natural speech) to cover your sliders.</li>
+          <li><strong>Short-Form Clipping Tools:</strong> Qualify strictly when the tier's monthly clip allowance meets or exceeds your requested clip count.</li>
+          <li><strong>Pay-As-You-Go APIs (OpenAI TTS):</strong> Computed directly as <code>characters &times; per-1k-char rate</code> with no monthly subscription floor.</li>
+        </ul>
+        <h2>Verification &amp; Independence</h2>
+        <ul>
+          <li><strong>Automated Pricing Checks:</strong> Official public pricing pages are monitored daily and logged on the <a href="/updates/">Changelog</a>.</li>
+          <li><strong>No Pay-to-Rank:</strong> Tables sort strictly by lowest qualifying monthly cost, including non-affiliate benchmarks like OpenAI TTS API.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"About & Methodology — {SITE_NAME}",
+        description=f"AI credit normalization rules, per-minute cost formulas, and editorial standards behind {SITE_NAME}.",
+        canonical_path="/about/",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("About & Methodology", "/about/")]),
+    )
+
+
+def build_contact_page(last_verified: str) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Contact</span>
+      </nav>
+      <h1>Contact &amp; Pricing Corrections</h1>
+      <p>Report a credit-tier change, suggest an AI voice/video platform, or inquire about affiliate partnerships.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Pricing Updates &amp; Platform Requests</h2>
+        <p>AI credit multipliers and annual promo tiers change frequently. If you spot a discrepancy, please include:</p>
+        <ul>
+          <li>The platform name, plan tier, and whether it is monthly or annual billing.</li>
+          <li>A link to the official public pricing page or announcement.</li>
+        </ul>
+        <h2>How to Reach Us</h2>
+        <ul>
+          <li><strong>Email:</strong> <a href="mailto:tan.vincentchristian@gmail.com">tan.vincentchristian@gmail.com</a></li>
+          <li><strong>Response Window:</strong> Verified pricing updates are typically published within 48 hours and logged on the <a href="/updates/">Changelog</a>.</li>
+          <li><strong>Editorial Policy:</strong> We do not accept paid placements or sponsored rankings. Read our <a href="/disclosure/">Affiliate Disclosure</a>.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Contact & Corrections — {SITE_NAME}",
+        description=f"Contact {SITE_NAME} for AI pricing corrections, tool additions, or affiliate partnerships.",
+        canonical_path="/contact/",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Contact", "/contact/")]),
     )
 
 
@@ -590,6 +863,7 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
         canonical_path="/updates/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Updates", "/updates/")]),
     )
 
 
@@ -621,6 +895,7 @@ def build_disclosure_page(last_verified: str) -> str:
         canonical_path="/disclosure/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Affiliate Disclosure", "/disclosure/")]),
     )
 
 
@@ -652,6 +927,30 @@ def build_privacy_page(last_verified: str) -> str:
         canonical_path="/privacy/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Privacy Policy", "/privacy/")]),
+    )
+
+
+def build_404_page(last_verified: str) -> str:
+    body = """
+    <section class="error-page">
+      <div class="kicker">404 &middot; Page Not Found</div>
+      <h1>That AI voice or video guide moved</h1>
+      <p>Use the interactive calculator to compare monthly minutes, characters, and short-form clips across all tracked tools.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" style="width:auto;" href="/#calculator">Open Calculator</a>
+        <a class="btn-secondary" href="/#scenarios">Usage Guides</a>
+        <a class="btn-secondary" href="/#comparisons">Comparisons</a>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Page Not Found — {SITE_NAME}",
+        description=f"The requested page could not be found on {SITE_NAME}.",
+        canonical_path="/404.html",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head='<meta name="robots" content="noindex" />',
     )
 
 
@@ -678,20 +977,24 @@ def main() -> int:
     for sc in scenarios:
         path = f"/calc/{sc['slug']}/"
         urls.append(path)
-        write_page(f"calc/{sc['slug']}/index.html", build_scenario_page(sc, providers, affiliates, last_verified))
+        write_page(f"calc/{sc['slug']}/index.html", build_scenario_page(sc, scenarios, providers, affiliates, last_verified))
 
     for a, b in itertools.combinations(providers, 2):
         path = f"/compare/{a['id']}-vs-{b['id']}/"
         urls.append(path)
-        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, affiliates, last_verified))
+        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, providers, scenarios, affiliates, last_verified))
 
     for static_path, builder in [
+        ("/about/", build_about_page(last_verified, len(providers))),
+        ("/contact/", build_contact_page(last_verified)),
         ("/updates/", build_updates_page(changelog, last_verified)),
         ("/disclosure/", build_disclosure_page(last_verified)),
         ("/privacy/", build_privacy_page(last_verified)),
     ]:
         urls.append(static_path)
         write_page(f"{static_path.strip('/')}/index.html", builder)
+
+    write_page("404.html", build_404_page(last_verified))
 
     sitemap_items = "\n".join(
         f"  <url><loc>{esc(SITE_URL + u)}</loc><lastmod>{esc(last_verified)}</lastmod></url>"
