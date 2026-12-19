@@ -428,6 +428,59 @@
       "lastHttpStatus": 200,
       "priceTokenCount": 5,
       "lastVerified": "2026-12-18"
+    },
+    {
+      "id": "descript",
+      "name": "Descript",
+      "badge": "DS",
+      "accent": "#0d9488",
+      "category": "Short-Form Clips",
+      "billingModel": "Media Hours + Monthly AI Credits per Seat",
+      "pricingUrl": "https://www.descript.com/pricing",
+      "perk": "Text-based video/podcast editor \u2022 Studio Sound \u2022 10\u201340 media hrs/mo",
+      "bestFor": "All-in-one podcast editing, Underlord AI clipping, captions, and voice cloning",
+      "pros": [
+        "Edit video and podcasts like a doc with automatic filler-word removal and Studio Sound",
+        "Generous 10\u201340 monthly media hours with 4K watermark-free exports on Creator ($24/mo annual)",
+        "Built-in Overdub voice cloning, AI clip finding, and 30+ language dubbing on Business"
+      ],
+      "cons": [
+        "Per-editor seat pricing adds up for multi-editor teams",
+        "Heavy AI avatar and video-generation effects burn monthly AI credits quickly"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "hobbyist",
+          "name": "Hobbyist",
+          "minutes": 600,
+          "charsK": 200,
+          "clips": 60,
+          "priceMonthly": 24.0,
+          "priceAnnual": 16.0,
+          "note": "10 media hrs \u2022 400 AI credits"
+        },
+        {
+          "id": "creator",
+          "name": "Creator",
+          "minutes": 1800,
+          "charsK": 600,
+          "clips": 180,
+          "priceMonthly": 35.0,
+          "priceAnnual": 24.0,
+          "note": "30 media hrs \u2022 4K \u2022 800 credits"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "minutes": 2400,
+          "charsK": 1000,
+          "clips": 300,
+          "priceMonthly": 65.0,
+          "priceAnnual": 50.0,
+          "note": "40 media hrs \u2022 1,500 credits"
+        }
+      ]
     }
   ]
 }

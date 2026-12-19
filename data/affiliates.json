@@ -3,50 +3,57 @@
   "elevenlabs": {
     "url": "https://try.elevenlabs.io/efkgl95megwv",
     "isAffiliate": true,
-    "ctaLabel": "Try ElevenLabs →",
+    "ctaLabel": "Try ElevenLabs \u2192",
     "signupPortal": "https://elevenlabs.io/affiliates",
     "tier": "Tier A (22% recurring for 12 mo, Stripe/PayPal)"
   },
   "heygen": {
     "url": "https://www.heygen.com/pricing",
     "isAffiliate": false,
-    "ctaLabel": "Explore HeyGen →",
+    "ctaLabel": "Explore HeyGen \u2192",
     "signupPortal": "https://www.heygen.com/affiliate",
     "tier": "Tier A (35% recurring, PartnerStack/PayPal)"
   },
   "synthesia": {
     "url": "https://www.synthesia.io/pricing",
     "isAffiliate": false,
-    "ctaLabel": "View Synthesia →",
+    "ctaLabel": "View Synthesia \u2192",
     "signupPortal": "https://www.synthesia.io/affiliates",
     "tier": "Tier A (25% recurring, PartnerStack)"
   },
   "opusclip": {
     "url": "https://agent.opus.pro/?via=vincentbz",
     "isAffiliate": true,
-    "ctaLabel": "Start Clipping →",
+    "ctaLabel": "Start Clipping \u2192",
     "signupPortal": "https://www.opus.pro/affiliate",
     "tier": "Tier A (25% recurring, FirstPromoter/PayPal)"
   },
   "playht": {
     "url": "https://play.ht/pricing/",
     "isAffiliate": false,
-    "ctaLabel": "View PlayHT →",
+    "ctaLabel": "View PlayHT \u2192",
     "signupPortal": "https://play.ht/affiliate-program/",
     "tier": "Tier B (Recurring affiliate)"
   },
   "submagic": {
     "url": "https://submagic.co/?via=vincent-3dea21",
     "isAffiliate": true,
-    "ctaLabel": "Try Submagic →",
+    "ctaLabel": "Try Submagic \u2192",
     "signupPortal": "https://www.submagic.co/affiliate",
     "tier": "Tier A (30% recurring, FirstPromoter)"
   },
   "openai-tts": {
     "url": "https://openai.com/api/pricing/",
     "isAffiliate": false,
-    "ctaLabel": "View API Pricing →",
+    "ctaLabel": "View API Pricing \u2192",
     "signupPortal": "https://platform.openai.com/",
     "tier": "Editorial Trust (Pay-As-You-Go API benchmark)"
+  },
+  "descript": {
+    "url": "https://www.descript.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Explore Descript \u2192",
+    "signupPortal": "https://www.descript.com/affiliate",
+    "tier": "Tier A (15% recurring for 12 mo, PartnerStack)"
   }
 }

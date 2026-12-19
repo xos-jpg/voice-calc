@@ -319,7 +319,7 @@ def build_index(
     <section class="hero hero-compact">
       <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides &middot; {len(pairs)} Comparisons</div>
       <h1>AI Voice, Dubbing &amp; Video Cost Calculator</h1>
-      <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
+      <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, Descript, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
     </section>
 
     <section class="section" id="calculator">
@@ -446,7 +446,7 @@ def build_index(
     """
     return render_layout(
         title=f"{SITE_NAME} — AI Voice, Dubbing & Video Cost Calculator (ElevenLabs, HeyGen, OpusClip)",
-        description="Compare true per-minute and per-character pricing across ElevenLabs, HeyGen, Synthesia, OpusClip, PlayHT, Submagic, and OpenAI TTS API.",
+        description="Compare true per-minute and per-character pricing across ElevenLabs, HeyGen, Synthesia, OpusClip, Descript, PlayHT, Submagic, and OpenAI TTS API.",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,

@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-19",
+      "type": "expansion",
+      "title": "Added Descript (Hobbyist, Creator & Business) + 7 Head-to-Head Comparisons",
+      "details": "Added verified 2026 Descript media-hour and AI-credit tiers ($24-$65/mo monthly; $16-$50/mo annual) alongside 7 new provider comparison pages."
+    },
+    {
       "date": "2026-12-09",
       "type": "pricing_diff",
       "title": "Synthesia pricing page tokens changed",
