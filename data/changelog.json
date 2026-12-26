@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-26",
+      "type": "pricing_diff",
+      "title": "Descript pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://www.descript.com/pricing (HTTP 200). Review tiers if needed."
+    },
+    {
       "date": "2026-12-19",
       "type": "expansion",
       "title": "Added Descript (Hobbyist, Creator & Business) + 7 Head-to-Head Comparisons",
