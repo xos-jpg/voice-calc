@@ -388,7 +388,7 @@
       "isPayg": true,
       "billingModel": "Pay-As-You-Go ($0.015\u2013$0.030 / 1k chars)",
       "pricingUrl": "https://openai.com/api/pricing/",
-      "perk": "$0/mo base \u2022 $15/1M chars (tts-1) \u2022 Zero wasted credits",
+      "perk": "Legacy tts-1 sunsets Jan 6, 2027 \u2022 Realtime API replacement",
       "bestFor": "Developers, indie games, and high-volume API narration at lowest raw cost",
       "pros": [
         "Zero monthly subscription floor\u2014pay strictly for characters generated",
@@ -396,8 +396,8 @@
         "Simple REST API with gpt-4o-mini-tts steerability"
       ],
       "cons": [
-        "No self-serve voice cloning or web video dubbing studio",
-        "Requires basic API script or automation tool (e.g., n8n / Python)"
+        "tts-1, tts-1-hd & gpt-4o-mini-tts shut down Jan 6, 2027 \u2014 no drop-in /v1/audio/speech replacement",
+        "Realtime API migration uses WebSockets/WebRTC (~$20/1M audio tokens) rather than simple REST"
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
@@ -427,7 +427,8 @@
       "priceFingerprint": "8452d42632e7",
       "lastHttpStatus": 200,
       "priceTokenCount": 5,
-      "lastVerified": "2026-12-28"
+      "lastVerified": "2026-12-28",
+      "billingTrap": "SHUTDOWN ALERT: OpenAI deprecates tts-1, tts-1-hd & gpt-4o-mini-tts on Jan 6, 2027 (migrating to Realtime API WebSockets)."
     },
     {
       "id": "descript",

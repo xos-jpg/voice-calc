@@ -77,6 +77,7 @@
 
   const chipContainer = document.getElementById("scenario-chips");
   const minsInput = document.getElementById("min-minutes");
+  const minsNumInput = document.getElementById("min-minutes-num");
   const charsInput = document.getElementById("min-chars");
   const clipsInput = document.getElementById("min-clips");
   const catSelect = document.getElementById("provider-category");
@@ -336,6 +337,7 @@
     const catFilter = catSelect.value;
     const billing = billingSelect.value;
 
+    if (minsNumInput && document.activeElement !== minsNumInput) minsNumInput.value = String(mins);
     minsVal.textContent = `${mins} min`;
     charsVal.textContent = `${charsK}k chars`;
     clipsVal.textContent = `${clips} clips`;
@@ -421,7 +423,7 @@
     renderCurveChart(matches, mins, billing);
 
     if (matches.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No single self-serve tier covers that exact volume. Lower sliders or switch Category to All.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No single self-serve tier covers that exact volume. Lower sliders or switch Category to All.</td></tr>`;
       return;
     }
 
@@ -436,23 +438,19 @@
             : m.provider.category === "AI Avatar Video"
             ? `<span class="tag">Video Studio</span>`
             : "";
-        const capText = m.provider.isPayg
-          ? "Unlimited (metered)"
-          : `${m.plan.minutes.toLocaleString()}m / ${m.plan.charsK.toLocaleString()}k ch`;
         return `
           <tr>
-            <td>
+            <td class="col-prov">
               <div class="prov-cell">
                 <span class="prov-badge" style="background:${m.provider.accent}">${m.provider.badge}</span>
                 <div>
                   <strong>${m.provider.name}</strong>${badge}
                   <div class="prov-sub">${m.provider.perk}</div>
+                  ${m.provider.billingTrap ? `<div class="prov-trap">${m.provider.billingTrap}</div>` : ""}
                 </div>
               </div>
             </td>
-            <td class="mono">${m.plan.name}</td>
-            <td class="mono">${m.provider.category}</td>
-            <td class="num mono">${capText}</td>
+            <td class="mono td-plan">${m.plan.name}</td>
             <td class="num mono">$${perMin.toFixed(2)}/min</td>
             <td class="price">$${m.cost.toFixed(2)}<span class="price-unit">/mo</span></td>
             <td><a class="btn-row" href="${goHref(m)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a></td>
@@ -520,6 +518,17 @@
       billingSelect.value = "monthly";
       billingButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-billing-val") === "monthly"));
       applyScenario("faceless-youtube-stack");
+      renderChips();
+      renderResults();
+      syncUrlState();
+    });
+  }
+
+  if (minsNumInput) {
+    minsNumInput.addEventListener("input", () => {
+      const n = Math.max(10, Math.min(1000, Number(minsNumInput.value) || 100));
+      minsInput.value = String(n);
+      activeSlug = "";
       renderChips();
       renderResults();
       syncUrlState();

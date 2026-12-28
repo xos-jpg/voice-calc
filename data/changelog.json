@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-28",
+      "type": "deprecation_alert",
+      "title": "Added OpenAI tts-1 Shutdown (Jan 6, 2027) Migration Guide",
+      "details": "Flagged OpenAI's Jan 6, 2027 deprecation of tts-1, tts-1-hd, and gpt-4o-mini-tts and published a migration cost breakdown comparing drop-in REST alternatives."
+    },
+    {
       "date": "2026-12-27",
       "type": "pricing_diff",
       "title": "Descript pricing page tokens changed",

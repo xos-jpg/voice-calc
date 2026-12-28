@@ -2,6 +2,20 @@
   "lastSynced": "2026-12-08",
   "scenarios": [
     {
+      "slug": "openai-tts-1-shutdown-alternatives",
+      "name": "OpenAI tts-1 Shutdown (Jan 6, 2027) Alternatives",
+      "shortLabel": "tts-1 Migration",
+      "category": "Voice / TTS",
+      "summary": "OpenAI shuts down tts-1, tts-1-hd, and gpt-4o-mini-tts on Jan 6, 2027. Compare drop-in REST & commercial voice alternatives by cost.",
+      "minutes": 250,
+      "charsK": 250,
+      "clips": 60,
+      "humanRefMonthly": 1250,
+      "humanRefName": "Freelance voiceover (~$5/min)",
+      "sizingNotes": "OpenAI's migration path (gpt-realtime-2.1-mini) drops the classic /v1/audio/speech REST endpoint in favor of Realtime WebSockets (~$20/1M audio tokens). For deterministic script-to-audio REST workflows, ElevenLabs (Flash v2.5 ~75ms latency) and PlayHT offer direct commercial drop-ins without rewriting your audio pipeline.",
+      "workflowTip": "Test your production prompts on ElevenLabs Flash or PlayHT BEFORE Jan 6, 2027 so cached audio pipelines keep working with zero downtime."
+    },
+    {
       "slug": "dub-30-minutes-ai",
       "name": "Dub 30 Minutes of Video with AI",
       "shortLabel": "30m Dubbing",
@@ -12,7 +26,7 @@
       "clips": 10,
       "humanRefMonthly": 900,
       "humanRefName": "Human voice actor + dubbing agency (~$30/min)",
-      "sizingNotes": "30 minutes of spoken narration equals roughly 28,000–32,000 characters (at ~150 words/min). Audio-only dubbing fits on ElevenLabs Starter ($6/mo), while full lip-synced video dubbing fits cleanly on HeyGen Creator ($29/mo).",
+      "sizingNotes": "30 minutes of spoken narration equals roughly 28,000\u201332,000 characters (at ~150 words/min). Audio-only dubbing fits on ElevenLabs Starter ($6/mo), while full lip-synced video dubbing fits cleanly on HeyGen Creator ($29/mo).",
       "workflowTip": "Keep a clean vocal-only stem before dubbing to avoid background music artifacts and save re-generation credits."
     },
     {
@@ -68,7 +82,7 @@
       "clips": 10,
       "humanRefMonthly": 150,
       "humanRefName": "Freelance voiceover (~$5/min)",
-      "sizingNotes": "30k characters covers ~3–4 short YouTube videos or 15 TikToks. OpenAI tts-1 costs under $0.50/mo via API, and ElevenLabs Starter is $6/mo with commercial rights.",
+      "sizingNotes": "30k characters covers ~3\u20134 short YouTube videos or 15 TikToks. OpenAI tts-1 costs under $0.50/mo via API, and ElevenLabs Starter is $6/mo with commercial rights.",
       "workflowTip": "Check commercial licensing: free tiers on ElevenLabs and PlayHT prohibit monetized YouTube use."
     },
     {
@@ -167,7 +181,7 @@
       "humanRefMonthly": 900,
       "humanRefName": "Freelance Shorts editor (~$30/clip)",
       "sizingNotes": "Posting 1 Short per day (30/mo) fits OpusClip Starter ($15/mo) or Pro ($29/mo, $14.50/mo annual) and Submagic Pro ($39/mo, $23/mo annual) with B-roll included.",
-      "workflowTip": "Annual billing cuts both OpusClip Pro and Submagic Pro by 40%–50% if you commit to daily uploads."
+      "workflowTip": "Annual billing cuts both OpusClip Pro and Submagic Pro by 40%\u201350% if you commit to daily uploads."
     },
     {
       "slug": "60-short-clips-month",
@@ -194,7 +208,7 @@
       "clips": 100,
       "humanRefMonthly": 3000,
       "humanRefName": "Agency video editing retainer",
-      "sizingNotes": "At 100 clips/month, OpusClip Pro ($29/mo) and Submagic Business ($69/mo) deliver sub-$0.70/clip unit economics compared to $25–$40 per human-edited clip.",
+      "sizingNotes": "At 100 clips/month, OpusClip Pro ($29/mo) and Submagic Business ($69/mo) deliver sub-$0.70/clip unit economics compared to $25\u2013$40 per human-edited clip.",
       "workflowTip": "Combine OpusClip Pro ($29/mo) + ElevenLabs Creator ($22/mo) for a full $51/mo faceless agency stack."
     },
     {
@@ -209,7 +223,7 @@
       "humanRefMonthly": 1200,
       "humanRefName": "Human narrator + video editor",
       "sizingNotes": "A typical monetized faceless channel producing two 10-minute videos per week plus daily Shorts needs ~100k voice characters and ~30 clips/month: ElevenLabs Creator ($22/mo) + OpusClip Starter ($15/mo) totals $37/mo.",
-      "workflowTip": "Never launch a monetized channel on a non-commercial free tier—Starter/Creator licenses protect AdSense eligibility."
+      "workflowTip": "Never launch a monetized channel on a non-commercial free tier\u2014Starter/Creator licenses protect AdSense eligibility."
     },
     {
       "slug": "podcast-voice-cloning",
@@ -236,7 +250,7 @@
       "clips": 10,
       "humanRefMonthly": 3500,
       "humanRefName": "Voice acting studio sessions",
-      "sizingNotes": "300k characters covers ~3,000–4,000 lines of NPC dialogue. OpenAI tts-1 API generates the entire script for $4.50 total; ElevenLabs Pro ($99/mo) adds custom character voice design and 44.1kHz PCM output.",
+      "sizingNotes": "300k characters covers ~3,000\u20134,000 lines of NPC dialogue. OpenAI tts-1 API generates the entire script for $4.50 total; ElevenLabs Pro ($99/mo) adds custom character voice design and 44.1kHz PCM output.",
       "workflowTip": "Prototype every questline with OpenAI tts-1 ($4.50), then re-render only main-cast cutscenes on ElevenLabs."
     },
     {

@@ -303,6 +303,69 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
+    # SSR default workload (faceless-youtube-stack)
+    default_sc = next((s for s in scenarios if s["slug"] == "faceless-youtube-stack"), scenarios[0])
+    ssr_matches = []
+    for prov in providers:
+        res = cheapest_plan_for(prov, default_sc["minutes"], default_sc["charsK"], default_sc["clips"], default_sc["category"])
+        if res:
+            pl, cost = res
+            ssr_matches.append((cost, prov, pl, affiliates.get(prov["id"], {"url": "#", "ctaLabel": "View Plan →"})))
+    ssr_matches.sort(key=lambda x: x[0])
+    ssr_low = ssr_matches[0] if ssr_matches else None
+    human_ref = float(default_sc.get("humanRefMonthly") or 1200)
+    ssr_save_yr = round((human_ref - ssr_low[0]) * 12) if (ssr_low and human_ref > ssr_low[0]) else 0
+    ssr_banner = (
+        f'<div><div class="summary-main"><strong>{esc(default_sc["name"])}</strong> &rarr; <span class="mono">{default_sc["minutes"]} min / {default_sc["charsK"]}k chars / {default_sc["clips"]} clips</span></div>'
+        f'<div class="summary-sub">Human studio/editor (~${human_ref:,.0f}/mo) vs AI stack from ${ssr_low[0]:.2f}/mo</div></div>'
+        f'<div class="savings-pill">Save ~${ssr_save_yr:,}/yr</div>'
+        if ssr_low
+        else "Calculating savings..."
+    )
+    ssr_mobile_jump = (
+        f'<a class="mobile-jump" href="#results-anchor"><span>Cheapest: <strong>{esc(ssr_low[1]["name"])}</strong> ${ssr_low[0]:.2f}/mo</span><span class="mj-cta">Jump to Verdict &darr;</span></a>'
+        if ssr_low
+        else ""
+    )
+    ssr_rows_html = "\n".join(
+        f"""<tr>
+          <td class="col-prov">
+            <div class="prov-cell">
+              <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
+              <div>
+                <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">PAYG API</span>' if prov.get('isPayg') else '')}
+                <div class="prov-sub">{esc(prov['perk'])}</div>
+                {f'<div class="prov-trap">{esc(prov["billingTrap"])}</div>' if prov.get('billingTrap') else ''}
+              </div>
+            </div>
+          </td>
+          <td class="mono td-plan">{esc(pl['name'])}</td>
+          <td class="num mono">${(cost / max(1, default_sc['minutes'])):.2f}/min</td>
+          <td class="price">${cost:.2f}<span class="price-unit">/mo</span></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+        </tr>"""
+        for i, (cost, prov, pl, aff) in enumerate(ssr_matches)
+    )
+
+    home_faqs = [
+        (
+            "What happens to OpenAI tts-1 and tts-1-hd on January 6, 2027?",
+            "OpenAI shuts down legacy tts-1, tts-1-hd, and gpt-4o-mini-tts on the /v1/audio/speech REST endpoint on Jan 6, 2027, pushing migration to Realtime API WebSockets (~$20/1M audio tokens). ElevenLabs Flash v2.5 and PlayHT remain drop-in REST alternatives.",
+        ),
+        (
+            "Is ElevenLabs or OpenAI TTS cheaper per million characters?",
+            "OpenAI's legacy tts-1 billed $15/1M chars vs ~$40-$180/1M chars across ElevenLabs tiers. However, ElevenLabs includes Instant & Pro Voice Cloning, Dubbing Studio, and ~75ms Flash latency with commercial rights starting at $6/mo.",
+        ),
+        (
+            "How many characters equal 1 minute of AI voiceover?",
+            "Natural English speech runs ~150 words/min, which equals roughly 900-1,000 characters (including spaces). A 100k-character plan covers ~100 minutes of spoken narration.",
+        ),
+        (
+            "Which AI video clipping tool is cheapest for Shorts and Reels?",
+            "OpusClip Pro runs $14.50/mo billed annually for 150 clips (300 source minutes), while Descript Hobbyist ($16/mo annual) bundles full text-based podcast editing, Studio Sound, and 10 media hours/mo.",
+        ),
+    ]
+
     schema = json_ld(
         {
             "@context": "https://schema.org",
@@ -313,16 +376,21 @@ def build_index(
             "operatingSystem": "Web",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
-    )
+    ) + faq_schema_block(home_faqs)
 
     body = f"""
     <section class="hero hero-compact">
       <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(scenarios)} Usage Guides &middot; {len(pairs)} Comparisons</div>
       <h1>AI Voice, Dubbing &amp; Video Cost Calculator</h1>
       <p>Dial in monthly dubbing minutes, TTS characters, and short-form clips to compare <strong>ElevenLabs, HeyGen, Synthesia, OpusClip, Descript, PlayHT, Submagic, and OpenAI TTS API</strong>.</p>
+      {ssr_mobile_jump}
     </section>
 
     <section class="section" id="calculator">
+      <div class="urgent-alert">
+        <span><strong>Deprecation Alert:</strong> OpenAI shuts down <code>tts-1</code>, <code>tts-1-hd</code> &amp; <code>gpt-4o-mini-tts</code> on <strong>Jan 6, 2027</strong>.</span>
+        <a href="/calc/openai-tts-1-shutdown-alternatives/">Compare Drop-In REST Alternatives &rarr;</a>
+      </div>
       <div class="calc-layout">
         <aside class="calc-panel" aria-label="Workload configuration">
           <div class="panel-head">
@@ -338,7 +406,7 @@ def build_index(
 
           <div class="controls-stack">
             <div class="control">
-              <label for="min-minutes">Audio / Dubbing <span id="minutes-val">100 min</span></label>
+              <label for="min-minutes">Audio / Dubbing <span class="num-input-wrap"><input id="min-minutes-num" class="num-input" type="number" min="10" max="1000" step="10" value="100" aria-label="Exact audio minutes" /><span id="minutes-val" style="display:none">100 min</span><small style="color:var(--muted)">min</small></span></label>
               <input id="min-minutes" type="range" min="10" max="1000" step="10" value="100" />
             </div>
             <div class="control">
@@ -372,8 +440,8 @@ def build_index(
           </div>
         </aside>
 
-        <div class="results-panel">
-          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating savings...</div>
+        <div class="results-panel" id="results-anchor">
+          <div class="summary-strip" id="savings-banner" aria-live="polite">{ssr_banner}</div>
           <div class="verdict-grid" id="verdict-cards"></div>
 
           <div class="curve-card" id="curve-card" aria-label="Output scaling cost curve">
@@ -397,14 +465,12 @@ def build_index(
                 <tr>
                   <th>Provider</th>
                   <th>Plan</th>
-                  <th>Category</th>
-                  <th class="num">Included Capacity</th>
                   <th class="num">Eff. $/Min</th>
                   <th class="price">Est. Price</th>
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody id="results-body"></tbody>
+              <tbody id="results-body">{ssr_rows_html}</tbody>
             </table>
           </div>
           <p class="disclosure-note">
@@ -442,11 +508,13 @@ def build_index(
       <ul class="updates-list">{recent_updates}</ul>
     </section>
 
+    {render_faq_section(home_faqs)}
+
     <script id="catalog-data" type="application/json">{catalog_json}</script>
     """
     return render_layout(
-        title=f"{SITE_NAME} — AI Voice, Dubbing & Video Cost Calculator (ElevenLabs, HeyGen, OpusClip)",
-        description="Compare true per-minute and per-character pricing across ElevenLabs, HeyGen, Synthesia, OpusClip, Descript, PlayHT, Submagic, and OpenAI TTS API.",
+        title="AI Voice & Dubbing Cost Calculator: 2026 TTS Pricing",
+        description="Compare per-minute & per-char pricing across ElevenLabs, HeyGen, Synthesia, OpusClip, Descript, PlayHT, Submagic & OpenAI TTS (Jan 6 shutdown guide).",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
@@ -492,18 +560,17 @@ def build_scenario_page(
 
     tr_html = "\n".join(
         f"""<tr>
-          <td>
+          <td class="col-prov">
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
               <div>
                 <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">PAYG API</span>' if prov.get('isPayg') else '')}
                 <div class="prov-sub">{esc(prov['perk'])}</div>
+                {f'<div class="prov-trap">{esc(prov["billingTrap"])}</div>' if prov.get('billingTrap') else ''}
               </div>
             </div>
           </td>
-          <td class="mono">{esc(plan['name'])}</td>
-          <td class="mono">{esc(prov['category'])}</td>
-          <td class="num mono">{'Metered API' if prov.get('isPayg') else f"{plan['minutes']:,}m / {plan['charsK']:,}k ch"}</td>
+          <td class="mono td-plan">{esc(plan['name'])}</td>
           <td class="num mono">${(cost / max(1, sc['minutes'])):.2f}/min</td>
           <td class="price">${cost:.2f}<span class="price-unit">/mo</span></td>
           <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
@@ -588,8 +655,6 @@ def build_scenario_page(
             <tr>
               <th>Provider</th>
               <th>Plan</th>
-              <th>Category</th>
-              <th class="num">Capacity</th>
               <th class="num">Eff. $/Min</th>
               <th class="price">Est. Price</th>
               <th>Action</th>
@@ -606,9 +671,12 @@ def build_scenario_page(
     </section>
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("Usage Guides", "/#scenarios"), (sc["name"], f"/calc/{sc['slug']}/")]) + faq_schema_block(faqs)
+    sc_title = f"{sc['shortLabel']}: From ${lowest:.2f}/mo (2026 AI Cost)"
+    if sc["slug"] == "openai-tts-1-shutdown-alternatives":
+        sc_title = "OpenAI tts-1 Shutdown (Jan 2027): Best Alternatives"
     return render_layout(
-        title=f"{sc['name']} — 2026 AI Pricing Comparison ({SITE_NAME})",
-        description=sc["summary"],
+        title=sc_title,
+        description=sc["summary"][:154],
         canonical_path=f"/calc/{sc['slug']}/",
         body_html=body,
         last_verified=last_verified,
@@ -679,6 +747,23 @@ def build_compare_page(
       <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side breakdown of monthly tiers, annual discounts, credit models, and best use cases. <strong>{esc(cheaper)}</strong> offers the lower paid entry point.</p>
+      {'<div class="urgent-alert" style="margin-top:12px;"><span><strong>Deprecation Alert:</strong> OpenAI shuts down <code>tts-1</code> &amp; <code>tts-1-hd</code> on <strong>Jan 6, 2027</strong>.</span><a href="/calc/openai-tts-1-shutdown-alternatives/">See migration guide &rarr;</a></div>' if 'openai-tts' in (a['id'], b['id']) else ''}
+      <div class="compare-verdict">
+        <div class="cv-card{' winner' if min_a <= min_b else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(a['name'])}{' <span class="tag tag-best">Lower Entry</span>' if min_a <= min_b else ''}</strong><span class="cv-price">${min_a:.2f}<small>/mo</small></span></div>
+            <div class="cv-meta">Annual: ${ann_a:.2f}/mo &middot; {esc(a['category'])}</div>
+          </div>
+          <a class="{'btn-primary' if min_a <= min_b else 'btn-secondary'}" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a>
+        </div>
+        <div class="cv-card{' winner' if min_b < min_a else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(b['name'])}{' <span class="tag tag-best">Lower Entry</span>' if min_b < min_a else ''}</strong><span class="cv-price">${min_b:.2f}<small>/mo</small></span></div>
+            <div class="cv-meta">Annual: ${ann_b:.2f}/mo &middot; {esc(b['category'])}</div>
+          </div>
+          <a class="{'btn-primary' if min_b < min_a else 'btn-secondary'}" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a>
+        </div>
+      </div>
       <div class="hero-actions">
         <a class="btn-secondary" href="/?mins=100&amp;chars=100&amp;clips=30#calculator">Test your exact output in Calculator &rarr;</a>
       </div>
@@ -748,8 +833,8 @@ def build_compare_page(
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
-        title=f"{a['name']} vs {b['name']} Pricing & Credits (2026) — {SITE_NAME}",
-        description=f"Compare {a['name']} (from ${min_a:.2f}/mo) vs {b['name']} (from ${min_b:.2f}/mo) for AI voiceovers, dubbing, and video creation.",
+        title=f"{a['name']} vs {b['name']} (2026): ${min_a:.0f} vs ${min_b:.0f}/mo",
+        description=f"{a['name']} (from ${min_a:.2f}/mo) vs {b['name']} (from ${min_b:.2f}/mo) for AI voice, dubbing & video. Winner: {cheaper}.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
@@ -1004,6 +1089,7 @@ def main() -> int:
         "sitemap.xml",
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n',
     )
+    write_page("de07a825f8869f4a82ff604c3dfb9dc3.txt", "de07a825f8869f4a82ff604c3dfb9dc3")
     write_page("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     write_page(
         "_headers",
